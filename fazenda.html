@@ -45,7 +45,7 @@ h3{font-size:19px;font-weight:800;margin:0}
 .empty{padding:22px 0;color:var(--soft)}
 .top{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:center}
 .ico{background:var(--card);display:grid;place-content:center;padding:0}.ico svg{width:24px;height:24px}
-#ban{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}#ban p{margin:0 0 10px}#ban button{background:var(--tag);color:var(--dark);font-weight:800;padding:10px 16px;width:100%}
+#ban{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}#ban p{margin:0 0 10px}#ban2{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}#ban2 p{margin:0 0 10px}#ban button,#ban2 button{background:var(--tag);color:var(--dark);font-weight:800;padding:10px 16px;width:100%}
 #now{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--card);padding:12px 16px;font-weight:700;margin:14px 0 0;text-align:left}#now b{font-weight:800;font-size:20px;white-space:nowrap}
 </style>
 <svg class="scene" id="scene" viewBox="0 0 480 168" role="img" aria-label="Porteira com a placa Fazenda em Dia e um boi de brinco amarelo">
@@ -59,9 +59,11 @@ h3{font-size:19px;font-weight:800;margin:0}
 </svg>
 
 <main id="t-anotar">
- <div id="ban"><p>Estes números são só um exemplo.</p><button id="mine">Começar com os meus</button></div>
+ <div id="ban"><p>Estes números são só um exemplo.</p><button id="mine">Começar com os meus</button><button id="have" class="plain" style="background:none;color:var(--soft);padding:10px 0 0;min-height:44px">Já tenho conta</button></div>
+ <div id="ban2" class="note2" hidden><p>Suas anotações estão <b>só neste celular</b>. Crie uma conta pra não perder.</p><button id="mk">Criar conta</button></div>
  <div class="top"><h1>Comprou ou vendeu?</h1><button class="ico" id="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button></div>
  <button id="now"><span></span><b></b></button>
+ <p class="small" id="cloud" role="status" style="margin:8px 0 0" hidden></p>
  <div class="act">
   <button id="say"><svg viewBox="0 0 62 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="21" y="5" width="20" height="33" rx="10" fill="currentColor"/><path d="M11 29a20 20 0 0 0 40 0M31 49v8M21 57h20"/></svg><span>Falar<small>Conta o que foi e quanto deu</small></span></button>
   <button id="pic"><svg viewBox="0 0 62 62"><path d="M22 12h18l5 8h9q4 0 4 4v26q0 4-4 4H8q-4 0-4-4V24q0-4 4-4h9Z" fill="currentColor"/><circle cx="31" cy="36" r="11" fill="#ffd21f"/></svg><span>Foto da nota<small>Guarda a nota aqui</small></span></button>
@@ -183,7 +185,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
   <p id="said" class="small" hidden></p>
   <p id="hint" role="status"></p>
   <fieldset class="seg"><label style="--c:#a8391d"><input type="radio" name="k" value="g" id="kg"><span>Gastei</span></label><label style="--c:#22713c"><input type="radio" name="k" value="v" id="kv"><span>Vendi</span></label></fieldset>
-  <label>O que foi<input id="what" autocomplete="off"></label>
+  <label>O que foi<input id="what" maxlength="120" autocomplete="off"></label>
   <div class="two"><label>Valor (R$)<input id="val" inputmode="decimal" autocomplete="off"></label><label>Dia<input id="day" type="date"></label></div>
   <label>Tipo<select id="cat"></select></label>
   <div id="hrow"><p class="lb">Quantas cabeças</p><div class="hs" id="qs"></div></div>
@@ -197,7 +199,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
  <form id="fe" novalidate>
   <p id="esaid" class="small" style="margin:0" hidden></p><p id="ehint" role="status" style="margin:0;font-weight:700" hidden></p>
   <div><p class="lb">Quantas cabeças</p><div class="hs" id="es"></div></div>
-  <label id="ewl">Qual vacina ou remédio<input id="ew" autocomplete="off" placeholder="Ex.: raiva"></label>
+  <label id="ewl">Qual vacina ou remédio<input id="ew" maxlength="60" autocomplete="off" placeholder="Ex.: raiva"></label>
   <label>Dia<input id="ed" type="date"></label>
   <button class="big">Tá certo</button>
  </form>
@@ -207,11 +209,48 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
 <dialog id="dcfg" aria-labelledby="h5s">
  <h2 id="h5s" tabindex="-1" autofocus style="outline:0;box-shadow:none">Ajustes</h2>
  <label style="margin-bottom:18px">Nome da fazenda (sai no PDF)<input id="nome" maxlength="60" autocomplete="off"></label>
- <p style="margin:0 0 12px">Suas anotações ficam guardadas <b>só neste celular</b>. De vez em quando, guarde uma cópia.</p>
- <button class="big" id="bak" style="margin-bottom:10px">Guardar uma cópia</button>
+ <button class="big" id="acc" style="margin-bottom:12px"></button>
+ <p id="where" style="margin:0 0 12px"></p>
+ <button class="big alt" id="bak" style="margin-bottom:10px">Guardar uma cópia</button>
  <div class="file big btn alt">Trazer uma cópia de volta<input type="file" id="back" accept=".json,application/json" aria-label="Trazer uma cópia de volta"></div>
- <button class="plain" id="reset"></button><button class="plain" data-x>Voltar</button>
+ <button class="plain" id="priv">Privacidade</button><button class="plain" id="reset"></button><button class="plain" data-x>Voltar</button>
 </dialog>
+<dialog id="dconta" aria-labelledby="h6s">
+ <h2 id="h6s" tabindex="-1" autofocus style="outline:0;box-shadow:none"></h2>
+ <p id="cmsg" role="status" style="margin:0 0 14px;font-weight:700"></p>
+ <form id="fc" novalidate>
+  <label>E-mail<input id="mail" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label>Senha<input id="pw" type="password" autocomplete="current-password"></label>
+  <label class="tick"><input type="checkbox" id="see">Mostrar a senha</label>
+  <p class="small" id="agree" style="margin:0">Ao criar a conta, você concorda com a <button type="button" id="priv2" style="all:unset;text-decoration:underline;cursor:pointer;padding:6px 0">política de privacidade</button>.</p>
+  <button class="big" id="cgo"></button>
+  <button type="button" class="plain" id="cswap"></button>
+ </form>
+ <div id="join" hidden><button class="big" id="j1" style="margin-bottom:10px">Juntar tudo na conta</button><button class="big alt" id="j2">Ficar só com o da conta</button></div>
+ <div id="mine2" hidden>
+  <button class="big alt" id="syn" style="margin-bottom:10px">Guardar na nuvem agora</button>
+  <button class="big alt" id="out">Sair deste celular</button>
+  <details style="margin-top:22px"><summary style="cursor:pointer;padding:12px 0;font-weight:700;color:var(--buy)">Apagar minha conta</summary>
+   <p style="margin:0 0 10px">Apaga pra sempre a conta, as anotações e as fotos. Não dá pra desfazer. Se quiser guardar algo, faça uma cópia antes.</p>
+   <label>Escreva APAGAR<input id="sure" autocomplete="off" autocapitalize="characters"></label>
+   <button class="big" id="kill" style="background:#a8391d;margin-top:10px">Apagar tudo pra sempre</button></details>
+ </div>
+ <button class="plain" data-x>Voltar</button>
+</dialog>
+
+<dialog id="dpriv" aria-labelledby="h7s">
+ <h2 id="h7s" tabindex="-1" autofocus style="outline:0;box-shadow:none">Privacidade</h2>
+ <div class="pv">
+ <p><b>O que guardamos.</b> Seu e-mail, o nome da fazenda, as compras, vendas, contagem do gado e fotos de notas que você anotar.</p>
+ <p><b>Pra quê.</b> Só pra mostrar suas anotações pra você, em qualquer aparelho. Não vendemos nem usamos pra propaganda.</p>
+ <p><b>Onde fica.</b> Sem conta, só no seu celular. Com conta, também em um servidor da Supabase em São Paulo. Quem usa o app não vê os dados de outra conta. Quem cuida do sistema tem acesso técnico ao servidor, só pra manter funcionando.</p>
+ <p><b>Sua voz.</b> Não gravamos o áudio. Quem transforma a fala em texto é o navegador, que pode mandar o áudio pra Apple ou pro Google. A gente guarda só o que virou anotação.</p>
+ <p><b>O contador.</b> Só recebe o que você mandar.</p>
+ <p><b>Seus direitos.</b> Você pode ver, corrigir, levar uma cópia e apagar tudo, pelos Ajustes. Dúvidas, fale com quem te passou o app.</p>
+ <p class="small">Versão de 21 de dezembro de 2026, período de testes.</p></div>
+ <button class="plain" data-x>Voltar</button>
+</dialog>
+<style>.pv p{margin:0 0 14px}</style>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 
 <script>
@@ -231,19 +270,21 @@ const HERD=['Vacas','Bois','Bezerros','Novilhas','Touros','Outros'], HSAMPLE={Va
 const KEY='fazenda-em-dia-1';
 let E=SAMPLE.slice(),H={...HSAMPLE},real=false,farm='',tab='anotar',mon='',cur=null,ecur=null,queue=[],undo=null,tt;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,H,real,farm}));return true}catch{setTimeout(()=>toast('Não coube na memória. Guarde uma cópia nos Ajustes.'),50);return false}};
-const okDate=d=>/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d), num=v=>Number.isFinite(+v)&&+v>0?+v:0, txt=(v,n)=>String(v??'').slice(0,n);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,H,real,farm}));track();return true}catch{setTimeout(()=>toast('Não coube na memória. Guarde uma cópia nos Ajustes.'),50);return false}};
+const okDate=d=>/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d)&&new Date(d+'T12:00').getDate()===+d.slice(8), num=v=>Number.isFinite(+v)&&+v>0?+v:0, txt=(v,n)=>String(v??'').slice(0,n);
 // Só deixa entrar anotação no formato certo, venha da memória ou de uma cópia.
 const cleanM=e=>(Array.isArray(e.m)?e.m:[e]).filter(x=>x&&num(x.h)).slice(0,20).map(x=>({h:Math.round(num(x.h)),cl:HERD.includes(x.cl)?x.cl:'Outros'}));
-const clean=a=>(Array.isArray(a)?a:[]).filter(e=>e&&okDate(e.d)&&(e.k==='e'?['nasc','morte','vac'].includes(e.t)&&cleanM(e).length:(e.k==='g'||e.k==='v')&&num(e.v))).map(e=>({id:txt(e.id,40),k:e.k,d:e.d,w:txt(e.w,120),...(e.k==='e'?{t:e.t}:{v:num(e.v),c:CATS.includes(e.c)?e.c:CATS[8],n:!!e.n}),...(cleanM(e).length?{m:cleanM(e)}:{}),...(/^data:image\//.test(e.p||'')?{p:e.p}:{}),...(e.f?{f:txt(e.f,40)}:{})}));
+const clean=a=>(Array.isArray(a)?a:[]).filter(e=>e&&okDate(e.d)&&(e.k==='e'?['nasc','morte','vac'].includes(e.t)&&cleanM(e).length:(e.k==='g'||e.k==='v')&&num(e.v)>=.01&&num(e.v)<1e9)).map(e=>({id:/^[\w-]{1,40}$/.test(e.id)?String(e.id):'r'+Math.random().toString(36).slice(2),k:e.k,d:e.d,w:txt(e.w,120),...(e.k==='e'?{t:e.t}:{v:num(e.v),c:CATS.includes(e.c)?e.c:CATS[8],n:!!e.n}),...(cleanM(e).length?{m:cleanM(e)}:{}),...(/^data:image\//.test(e.p||'')?{p:e.p}:{}),...(/^f\d{1,20}$/.test(e.f||'')?{f:e.f}:{})}));
 const cleanH=h=>Object.fromEntries(HERD.map(c=>[c,Number.isFinite(+h?.[c])?Math.round(+h[c]):0]));
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s){real=!!s.real;farm=txt(s.farm,60);const mine=clean(s.E);E=real?mine:SAMPLE.concat(mine.filter(e=>!/^[se]\d+$/.test(e.id)));if(s.H)H=cleanH(s.H);else if(real)H=cleanH({})}}catch{}};
 
 /* fotos grandes ficam no IndexedDB; na lista vai só a miniatura */
 const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('fazenda-em-dia',1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const pics=async(mode,fn)=>{const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('fotos',mode),q=fn(t.objectStore('fotos'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
-const putPic=(id,u)=>pics('readwrite',o=>o.put(u,id)), getPic=id=>pics('readonly',o=>o.get(id)).catch(()=>null);
-const sweep=async()=>{try{const use=new Set(E.map(e=>e.f)),ks=await pics('readonly',o=>o.getAllKeys());for(const k of ks)if(!use.has(k))await pics('readwrite',o=>o.delete(k))}catch{}};
+const putPic=(id,u)=>pics('readwrite',o=>o.put(u,id)), localPic=id=>pics('readonly',o=>o.get(id)).catch(()=>null);
+// se a foto não está neste celular, busca na conta
+const getPic=async id=>await localPic(id)||await cloudPic(id);
+const sweep=async()=>{try{const use=new Set(E.map(e=>e.f)),ks=await pics('readonly',o=>o.getAllKeys());for(const k of ks)if(!use.has(k)&&/^f\d+$/.test(k))await pics('readwrite',o=>o.delete(k))}catch{}};
 
 
 /* entende a frase: acha se foi gasto ou venda, o produto, a quantidade, o valor e o dia */
@@ -410,6 +451,7 @@ function draw(){
  $('last').innerHTML=E.slice().sort((a,b)=>(+b.id||0)-(+a.id||0)||by(a,b)).slice(0,3).map(row).join('')||none;
  $('ban').hidden=real;$('nome').value=farm;
  {const n=M.includes(now)?now:mon,q=totals(E.filter(e=>e.d.startsWith(n)));$('now').firstElementChild.textContent=`${MES[+n.slice(5)-1]}: ${q.r<0?'faltou':'sobrou'}`;$('now').lastElementChild.textContent=brl(Math.abs(q.r));$('now').hidden=!E.some(e=>e.k!=='e')}
+ paintCloud();
  $('reset').textContent=real?'Apagar tudo e voltar os exemplos':'Apagar os exemplos e começar com os meus';
  document.querySelector('.mname').textContent=mname(mon);
  $('prev').disabled=!M.some(x=>x<mon);$('next').disabled=!M.some(x=>x>mon);
@@ -440,7 +482,7 @@ function check(e,title,hint){
  for(const i of['what','val'])$(i).classList.toggle('miss',!$(i).value);
  $('del').hidden=!e.id;$('shot').style.display=e.p?'block':'none';if(e.p)$('shot').src=e.p;else $('shot').removeAttribute('src');
  if(!$('dok').open)$('dok').showModal();$('dok').scrollTop=0}
-const money=s=>{s=s.trim().replace(/[R$\s]/g,'');if(!s)return 0;const n=/^\d+\.\d{1,2}$/.test(s)?+s:+s.replace(/\./g,'').replace(',','.');return n>0?n:0};
+const money=s=>{s=s.trim().replace(/[R$\s]/g,'');if(!s)return 0;const n=/^\d+\.\d{1,2}$/.test(s)?+s:+s.replace(/\./g,'').replace(',','.');return n>=.01&&n<1e9?n:0};
 $('f').onsubmit=ev=>{ev.preventDefault();
  const v=money($('val').value),w=$('what').value.trim();
  $('val').classList.toggle('miss',!v);$('what').classList.toggle('miss',!w);
@@ -520,7 +562,8 @@ $('toast').lastElementChild.onclick=()=>{undo?.();$('toast').hidden=true};
 
 /* PDF do contador */
 const LIB='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';let lib=null,job=0,file=null;
-const loadLib=()=>lib??=new Promise((ok,no)=>{const x=document.createElement('script');x.src=LIB;x.integrity='sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/';x.crossOrigin='anonymous';x.onload=()=>ok(window.jspdf.jsPDF);x.onerror=()=>{lib=null;x.remove();no()};document.head.append(x)});
+const script=(src,sri)=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.integrity=sri;x.crossOrigin='anonymous';x.onload=ok;x.onerror=()=>{x.remove();no(Error('rede'))};document.head.append(x)});
+const loadLib=()=>lib??=script(LIB,'sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/').then(()=>window.jspdf.jsPDF,e=>{lib=null;throw e});
 const jpg=u=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,1400/Math.max(i.width,i.height))*(u.startsWith('data:image/svg')?3:1);c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);ok({u:c.toDataURL('image/jpeg',.8),w:c.width,h:c.height})};i.onerror=()=>ok(null);i.src=u});
 const lat=t=>String(t).replace(/[“”]/g,'"').replace(/−/g,'-').replace(/[^\x20-\xff]/g,'');
 async function makePdf(A,t){
@@ -558,7 +601,95 @@ $('cat').onchange=()=>$('hrow').hidden=$('cat').value!=='Gado';
 for(const i of['qs','es'])$(i).onclick=ev=>{const t=ev.target;if(t.dataset.add!=null){t.insertAdjacentHTML('beforebegin',hrow());t.previousElementSibling.querySelector('input').focus()}else if(t.dataset.rm!=null){t.parentNode.remove();if(!$(i).querySelector('div'))fill(i)}};
 for(const i of['dok','dev'])$(i).querySelector('[data-x]').addEventListener('click',()=>queue=[]);
 $('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-load();draw();sweep();
+
+/* conta e nuvem. A chave é pública de propósito: quem protege os dados são as regras do banco, uma conta não lê a outra. */
+const CLOUD='https://mliqajcjcjnfpzdahmcl.supabase.co', CKEY='sb_publishable_yx9r4nM9KxiZPBNqubOpdg_CHO0i9zA', META='fazenda-em-dia-nuvem';
+const blank=()=>({uid:null,mail:'',dirty:{},rm:{},up:{},cur:null,hd:false});
+let meta=blank(),sb=null,sbp=null,user=null,busy=false,again=false,st='',tmr=0,mode='entrar',shadow=new Map,shadowH='',ready=false;
+const flat=e=>{const{p,...x}=e;return JSON.stringify(x)+(p?p.length:0)}, herdKey=()=>JSON.stringify([H,farm]);
+const snap=()=>{shadow=new Map(E.map(e=>[e.id,[flat(e),e.f]]));shadowH=herdKey()};
+const saveMeta=()=>{try{localStorage.setItem(META,JSON.stringify(meta))}catch{}};
+const waiting=()=>Object.keys(meta.dirty).length+(meta.hd?1:0);
+// Compara com a última foto da lista: o que mudou entra na fila para subir. Sem internet, a fila espera.
+function track(){if(!ready||!meta.uid)return;let ch=false;const ids=new Set;
+ for(const e of E){ids.add(e.id);if(shadow.get(e.id)?.[0]!==flat(e)){meta.dirty[e.id]=1;ch=true}}
+ for(const[i,v]of shadow){if(!ids.has(i)){meta.dirty[i]=1;ch=true}if(v[1]&&!E.some(e=>e.f===v[1]))meta.rm[v[1]]=1}
+ if(shadowH!==herdKey()){meta.hd=true;ch=true}
+ snap();if(ch){saveMeta();later()}}
+const later=(ms=1200)=>{clearTimeout(tmr);tmr=setTimeout(sync,ms)};
+const getSb=()=>sbp??=script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js','sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ').then(()=>{sb=window.supabase.createClient(CLOUD,CKEY,{auth:{storageKey:'fazenda-em-dia-login',detectSessionInUrl:false}});return sb},e=>{sbp=null;throw e});
+const toRow=e=>({user_id:user.id,id:e.id,apagada:false,tipo:e.k,dia:e.d,descricao:e.w||'',centavos:e.k==='e'?null:Math.round(e.v*100),categoria:e.k==='e'?null:e.c,tem_nota:!!e.n,acontecimento:e.k==='e'?e.t:null,animais:heads(e).length?heads(e):null,foto:e.f||null,miniatura:e.p&&e.p.length<120000?e.p:null});
+const goneRow=id=>({user_id:user.id,id,apagada:true,tipo:null,dia:null,descricao:null,centavos:null,categoria:null,tem_nota:false,acontecimento:null,animais:null,foto:null,miniatura:null});
+const fromRow=x=>clean([{id:x.id,k:x.tipo,d:x.dia,w:x.descricao,v:x.centavos/100,c:x.categoria,n:x.tem_nota,t:x.acontecimento,m:x.animais||[],f:x.foto,p:x.miniatura}])[0];
+const toBlob=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})};
+const cloudPic=async f=>{if(!user||!sb)return null;try{const{data}=await sb.storage.from('notas').download(`${user.id}/${f}.jpg`);if(!data)return null;const u=await new Promise(ok=>{const q=new FileReader;q.onload=()=>ok(q.result);q.readAsDataURL(data)});await putPic(f,u);return u}catch{return null}};
+const need=x=>{if(x.error)throw x.error;return x};
+async function sync(){
+ if(!user||!sb)return;if(busy){again=true;return}busy=true;const me=user.id;st='indo';paintCloud();
+ try{
+  for(let n=0;n<200;n++){const ids=Object.keys(meta.dirty).slice(0,40);if(!ids.length)break;const sent=new Map,rows=[];
+   for(const i of ids){const e=E.find(x=>x.id===i);sent.set(i,e?flat(e):null);
+    if(e?.f&&!meta.up[e.f]){const u=await localPic(e.f);if(u){const{error}=await sb.storage.from('notas').upload(`${me}/${e.f}.jpg`,toBlob(u),{contentType:'image/jpeg'});if(error&&!/exist|duplicate/i.test(error.message))throw error;meta.up[e.f]=1}}
+    rows.push(e?toRow(e):goneRow(i))}
+   need(await sb.from('anotacoes').upsert(rows,{onConflict:'user_id,id'}));if(user?.id!==me)return;
+   for(const[i,v]of sent){const e=E.find(x=>x.id===i);if((e?flat(e):null)===v)delete meta.dirty[i]}saveMeta()}
+  const old=Object.keys(meta.rm).filter(f=>!E.some(e=>e.f===f));if(old.length)need(await sb.storage.from('notas').remove(old.map(f=>`${me}/${f}.jpg`)));for(const f of old)delete meta.up[f];meta.rm={};
+  if(meta.hd){const k=herdKey();need(await sb.from('fazendas').upsert({user_id:me,nome:farm,rebanho:H},{onConflict:'user_id'}));if(k===herdKey())meta.hd=false}
+  // desce o que mudou em outro aparelho
+  let from=meta.cur&&new Date(Date.parse(meta.cur)-30000).toISOString(),ch=false;
+  for(;;){let q=sb.from('anotacoes').select('id,apagada,tipo,dia,descricao,centavos,categoria,tem_nota,acontecimento,animais,foto,miniatura,atualizado').order('atualizado').order('id').limit(300);if(from)q=q.gt('atualizado',from);
+   const{data}=need(await q);if(user?.id!==me)return;
+   for(const x of data){if(meta.dirty[x.id])continue;const i=E.findIndex(e=>e.id===x.id);
+    if(x.apagada){if(i>=0){E.splice(i,1);ch=true}continue}
+    const e=fromRow(x);if(!e)continue;if(e.f)meta.up[e.f]=1;if(i<0){E.push(e);ch=true}else if(flat(E[i])!==flat(e)){E[i]=e;ch=true}}
+   if(data.length){from=data.at(-1).atualizado;meta.cur=from}if(data.length<300)break}
+  if(!meta.hd){const{data}=need(await sb.from('fazendas').select('nome,rebanho').maybeSingle());if(user?.id!==me)return;if(data&&!meta.hd){const k=herdKey();H=cleanH(data.rebanho);farm=txt(data.nome,60);if(k!==herdKey())ch=true}}
+  snap();saveMeta();if(ch){save();if(!$('herd').contains(document.activeElement))draw()}st='ok'}
+ catch(e){st=/fetch|network|rede|load failed/i.test(e?.message||'')||!navigator.onLine?'sem':/jwt|401|refresh|session/i.test((e?.message||'')+(e?.status||'')+(e?.code||''))?'login':'erro';if(st==='login')user=null;else later(60000)}
+ finally{busy=false;paintCloud();if(again){again=false;later()}}}
+function paintCloud(){const on=!!meta.uid,n=waiting();
+ $('ban2').hidden=!real||on;$('cloud').hidden=!on;$('reset').hidden=on;$('acc').textContent=on?'Minha conta':'Entrar ou criar conta';
+ const s=!on?'':st==='login'?'Entre de novo na sua conta pra guardar na nuvem.':n?(st==='indo'?'Guardando na nuvem...':`${n} ${n===1?'mudança esperando':'mudanças esperando'} pra subir. Vai sozinho quando tiver internet.`):st==='ok'?'Tudo guardado na sua conta.':st==='indo'?'Conferindo a nuvem...':'Guardado neste celular. Falta conferir a nuvem.';
+ $('cloud').textContent=s;$('where').innerHTML=on?'Suas anotações ficam neste celular e na sua conta.':'Suas anotações ficam guardadas <b>só neste celular</b>. Crie uma conta ou guarde uma cópia.';
+ if(mode==='conta'&&$('dconta').open)$('cmsg').textContent=meta.mail+'. '+s}
+const say2=(t,bad)=>{$('cmsg').textContent=t;$('cmsg').style.color=bad?'var(--buy)':''};
+function show(m,msg=''){mode=m;const f=m==='entrar'||m==='criar';$('fc').hidden=!f;$('join').hidden=m!=='juntar';$('mine2').hidden=m!=='conta';$('agree').hidden=m!=='criar';
+ $('h6s').textContent={entrar:'Entrar',criar:'Criar conta',juntar:'Este celular já tem anotações',conta:'Minha conta'}[m];$('cgo').textContent=m==='criar'?'Criar conta':'Entrar';$('cgo').disabled=false;$('cswap').textContent=m==='criar'?'Já tenho conta':'Ainda não tenho conta';$('pw').autocomplete=m==='criar'?'new-password':'current-password';$('pw').placeholder=m==='criar'?'Pelo menos 8 letras ou números':'';$('sure').value='';
+ say2(msg);if(!$('dconta').open)$('dconta').showModal();if(m==='conta')paintCloud()}
+const why=e=>{const c=e?.code||'',t=e?.message||'';return/invalid_credentials|invalid login/i.test(c+t)?'E-mail ou senha errados.':/user_already_exists|already registered|email_exists/i.test(c+t)?'Esse e-mail já tem conta. Toque em “Já tenho conta”.':/not_confirmed/i.test(c)?'Falta confirmar o e-mail. Procure a mensagem que mandamos.':/not_authorized|over_email|signup_disabled|provider_disabled/i.test(c)?'O cadastro ainda não está liberado. Fale com quem te passou o app.':/weak_password/i.test(c)?'Senha fraca. Use pelo menos 8 letras ou números.':/rate|429/i.test(c+(e?.status||''))?'Muitas tentativas. Espere uns minutos.':/invalid/i.test(c)&&/email/i.test(c+t)?'Confira o e-mail.':/fetch|network|rede|load failed/i.test(t)?'Sem internet. Tente de novo quando tiver sinal.':'Não deu certo agora. Tente de novo.'};
+let pend=null;
+function link(u,keep){ // liga este celular à conta
+ if(!real||!keep){E=[];H=cleanH({});farm=''}real=true;meta={...blank(),uid:u.id,mail:u.email||''};if(keep){for(const e of E)meta.dirty[e.id]=1;meta.hd=pend?.fresh!==false&&(HERD.some(c=>H[c])||!!farm)}
+ user=u;pend=null;snap();saveMeta();mon='';save();draw();$('dconta').close();toast('Pronto, você entrou');sync()}
+async function entered(u){
+ if(meta.uid&&meta.uid!==u.id){await sb.auth.signOut({scope:'local'});show('entrar',`Este celular está com a conta ${meta.mail}. Entre com ela e toque em Sair antes de trocar.`);return}
+ if(meta.uid){user=u;st='';$('dconta').close();toast('Pronto, você entrou');sync();return}
+ const[a,b]=await Promise.all([sb.from('anotacoes').select('id',{count:'exact',head:true}).eq('apagada',false),sb.from('fazendas').select('nome').maybeSingle()]);if(a.error||b.error){await sb.auth.signOut({scope:'local'});throw a.error||b.error}
+ pend={u,fresh:!b.data};if(real&&E.length&&a.count>0){show('juntar',`Sua conta já tem ${a.count} ${a.count===1?'anotação':'anotações'}, e este celular tem ${E.length}. O que você quer fazer?`);return}
+ link(u,real&&E.length+HERD.reduce((n,c)=>n+Math.abs(H[c]),0)>0)}
+$('fc').onsubmit=async ev=>{ev.preventDefault();const email=$('mail').value.trim(),password=$('pw').value;if(!/^\S+@\S+\.\S+$/.test(email)){say2('Confira o e-mail.',1);$('mail').focus();return}if(mode==='criar'&&password.length<8||!password){say2(mode==='criar'?'A senha precisa de pelo menos 8 letras ou números.':'Escreva a senha.',1);$('pw').focus();return}
+ const m=mode;$('cgo').disabled=true;say2('Um instante...');
+ try{await getSb();const{data,error}=m==='criar'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});if(error)throw error;$('pw').value='';
+  if(!data.session){show('entrar',data.user?.identities?.length===0?'Esse e-mail já tem conta. Entre com a senha.':'Mandamos um e-mail pra você confirmar. Depois é só entrar.');return}
+  await entered(data.session.user)}
+ catch(e){say2(why(e),1)}finally{$('cgo').disabled=false}};
+$('cswap').onclick=()=>show(mode==='criar'?'entrar':'criar');$('see').onchange=()=>$('pw').type=$('see').checked?'text':'password';
+$('j1').onclick=()=>pend&&link(pend.u,true);$('j2').onclick=()=>pend&&link(pend.u,false);
+$('dconta').onclose=()=>{$('pw').value='';$('pw').type='password';$('see').checked=false;if(pend&&!meta.uid){pend=null;sb?.auth.signOut({scope:'local'})}};
+const openAcc=()=>{$('dcfg').open&&$('dcfg').close();show(meta.uid?(user?'conta':'entrar'):'criar',meta.uid&&!user?'Entre de novo pra guardar na nuvem.':'');if(meta.uid&&!user)$('mail').value=meta.mail};
+$('acc').onclick=openAcc;$('mk').onclick=()=>show('criar');$('have').onclick=()=>show('entrar');$('priv').onclick=$('priv2').onclick=()=>$('dpriv').showModal();$('syn').onclick=()=>{st='indo';sync()};
+async function wipe(){clearTimeout(tmr);user=null;meta=blank();try{localStorage.removeItem(META)}catch{}E=SAMPLE.slice();H={...HSAMPLE};farm='';real=false;mon='';st='';snap();save();await pics('readwrite',o=>o.clear()).catch(()=>{});draw()}
+let twice=0;$('out').onclick=async()=>{const b=$('out');b.disabled=true;if(waiting())await sync();b.disabled=false;const n=waiting();
+ if(n&&Date.now()-twice>15000){twice=Date.now();say2(`${n} ${n===1?'mudança ainda não subiu e vai se perder':'mudanças ainda não subiram e vão se perder'}. Toque em Sair de novo se for isso mesmo.`,1);return}
+ await sb?.auth.signOut({scope:'local'}).catch(()=>{});await wipe();$('dconta').close();toast('Você saiu. Suas anotações estão na sua conta.')};
+$('kill').onclick=async()=>{if($('sure').value.trim().toUpperCase()!=='APAGAR'){say2('Escreva APAGAR pra confirmar.',1);$('sure').focus();return}const b=$('kill');b.disabled=true;say2('Apagando...');
+ try{const{error}=await sb.functions.invoke('apagar-conta',{body:{confirmar:'APAGAR'}});if(error)throw error;await sb.auth.signOut({scope:'local'}).catch(()=>{});await wipe();$('dconta').close();toast('Conta apagada')}catch(e){say2('Não consegui apagar agora. Nada foi perdido, tente de novo.',1)}finally{b.disabled=false}};
+async function wake(){if(!meta.uid)return;try{await getSb();if(!user){const{data,error}=await sb.auth.getSession();if(error&&/fetch|network/i.test(error.message))throw error;if(data?.session&&data.session.user.id===meta.uid)user=data.session.user;else{st='login';paintCloud();return}}sync()}catch{st='sem';paintCloud();later2()}}
+const later2=()=>setTimeout(wake,60000);
+addEventListener('online',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+
+load();try{const x=JSON.parse(localStorage.getItem(META));if(x?.uid)meta={...blank(),...x}}catch{}
+snap();ready=true;draw();sweep();wake();
 }
 </script>
 </body>
