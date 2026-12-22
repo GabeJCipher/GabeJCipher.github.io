@@ -176,7 +176,8 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
 
 <dialog id="dpic" aria-labelledby="h2s">
  <h2 id="h2s">Foto da nota</h2>
- <div class="file big btn">Tirar foto ou escolher<input type="file" id="file" accept="image/*" aria-label="Tirar foto ou escolher"></div>
+ <div class="file big btn">Tirar foto<input type="file" id="cam" accept="image/*" capture="environment" aria-label="Tirar foto"></div>
+ <div class="file big btn alt">Escolher da galeria<input type="file" id="file" accept="image/*" aria-label="Escolher da galeria"></div>
  <button class="plain" data-x>Voltar</button>
 </dialog>
 
@@ -547,7 +548,8 @@ $('go').onclick=()=>{const t=$('txt').value.trim();if(!t){tell('Fale ou escreva 
 
 /* foto */
 $('pic').onclick=()=>$('dpic').showModal();
-$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+for(const i of['cam','file'])$(i).onclick=()=>{$(i).value=''};
+$('cam').onchange=$('file').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
  try{const im=await createImageBitmap(f),mk=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k|0);c.height=Math.max(1,im.height*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c},small=mk(320).toDataURL('image/jpeg',.6),fid='f'+Date.now();let f2=fid;try{await putPic(fid,mk(1400).toDataURL('image/jpeg',.72))}catch{f2=null}
   $('dpic').close();
   check({k:null,w:'',v:null,d:today(),c:CATS[8],p:small,f:f2},'Foto guardada','Diga se foi gasto ou venda, o que foi e quanto deu.')}
