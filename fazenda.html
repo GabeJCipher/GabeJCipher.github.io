@@ -338,19 +338,27 @@ function side(L){ // 'v' venda, 'g' gasto; fraco: 'V' e 'G'; null quando não d�
 
 const kind=t=>/^vaca/.test(t)?'Vacas':/^(boi|garrote)s?$/.test(t)?'Bois':/^bezerr/.test(t)?'Bezerros':/^novilh/.test(t)?'Novilhas':/^touro/.test(t)?'Touros':'Outros';
 // Nascimento, morte e vacina: mexem no gado, não no dinheiro. Devolve uma lista, porque a pessoa pode falar vários juntos.
-const EVW=[[/^(nasceu|nasceram|nascimento|nascimentos|pariu|pariram|cria)$/,'nasc'],[/^(morreu|morreram|morte|mortes|perdi|perdemos)$/,'morte'],[/^(vacinei|vacinamos|vacinar|vermifuguei|vermifugamos|apliquei)$/,'vac']];
+const EVW=[[/^(nasc(eu|eram|ido|ida|idos|idas|endo)|nascimentos?|pari(u|ram|ndo))$/,'nasc'],[/^(morr(eu|eram|ido|endo)|mortes?|mort[oa]s?|perdi|perdemos|perdeu|perderam|falec(eu|eram)|mat(ei|amos|ou|aram)|abat(i|emos|eu|eram)|carne(ei|amos))$/,'morte'],[/^(vacin(ei|amos|ou|aram|ando|ava|ad[oa]s?)|vermifug(uei|amos|ou|aram|ando|ad[oa]s?)|imuniz(ei|amos|ou|aram|ando|ad[oa]s?)|mediquei|medic(amos|ou|aram|ando|ad[oa]s?)|dos(ei|amos|ou|aram|ad[oa]s?))$/,'vac']];
+// "dei a vacina", "tomaram vermífugo", "apliquei ivermectina": o verbo só vale junto do remédio
+const GIVE=/^(dei|demos|deu|deram|dad[oa]s?|dando|apliquei|aplicamos|aplicou|aplicaram|aplicad[oa]s?|aplicando|passei|passamos|passou|passaram|tomou|tomaram|recebeu|receberam|levou|levaram|fiz|fizemos|fez|fizeram|feit[oa]s?|injetei|injetamos|injetou|injetaram|coloquei|colocamos|usei|usamos)$/, MEDS=/^(vacinas?|vacinação|vermífugos?|vermifugação|remédios?|medicamentos?|medicação|ivermectina|carrapaticida|antibióticos?|injeção|injeções|imunização)$/, GAP=/^(a|o|as|os|uma|umas|um|uns|de|da|do|das|dos|essa|esse|segunda|primeira|terceira|doses?|reforço|contra|no|na|gado|em|todo|toda)$/;
 function events(e){const L=e.L,V=[];
- L.forEach((t,i)=>{const x=EVW.find(x=>x[0].test(t));if(x&&L[i-1]!=='não'&&!(t==='cria'&&!/^(deu|deram)$/.test(L[i-1]||'')))V.push([i,x[1]]);else if(SELL.test(t)||BUY.test(t))V.push([i,'$'])});
- let ev=V.filter(v=>v[1]!=='$');if(e.v&&!ev.some(v=>v[1]!=='vac'))ev=[]; // "vacinei, deu 400 reais" é gasto
- if(!ev.length)return[];
+ L.forEach((t,i)=>{const no=L.slice(Math.max(0,i-3),i).some(x=>/^(não|nunca|nem|sem|falta|faltou|faltam)$/.test(x)),p=L[i-1]||'',pp=L[i-2]||'';
+  if(GIVE.test(t)){let j=i+1;while(j<i+6&&(GAP.test(L[j]||'')||toNum(L[j]||'')!==null))j++;if(MEDS.test(L[j]||'')){if(!no)V.push([i,'vac']);return}}
+  if(/^(teve|tiveram|deu|deram)$/.test(t)&&L.slice(i+1,i+4).some(x=>/^(cria|crias|bezerr[oa]s?)$/.test(x))&&!no){V.push([i,'nasc']);return}
+  // "vacinar" sozinho é plano; "acabei de vacinar" e "mandei vacinar" já aconteceu
+  if(/^(vacinar|vermifugar|imunizar|medicar)$/.test(t)){if((p==='de'&&/^(acab|termin)/.test(pp)||/^(mandei|mandamos|mandou|fui)$/.test(p))&&!no)V.push([i,'vac']);return}
+  const x=EVW.find(x=>x[0].test(t));if(x){if(!no)V.push([i,x[1]])}else if(SELL.test(t)||BUY.test(t))V.push([i,'$'])});
+ const kinds=[...new Set(V.map(v=>v[1]).filter(k=>k!=='$'))],cash=V.some(v=>v[1]==='$');if(!kinds.length)return[];
  const own=a=>(V.filter(v=>v[0]<a.at).at(-1)||V[0])[1],out=[],P=L.join(' '),dose=(P.match(/aftosa|brucelose|raiva|clostridiose|carbúnculo|vermífugo|vermifug|ivermectina|carrapat/)||[''])[0].replace(/^vermifug$/,'vermífugo').replace(/^carrapat$/,'carrapaticida');
  e.m=e.all.filter(a=>own(a)==='$'&&a.h&&!a.aim).map(({h,cl})=>({h,cl}));
- for(const t of new Set(ev.map(v=>v[1]))){
+ for(const t of kinds){
   let A=e.all.filter(a=>own(a)===t).map(({h,cl})=>({h,cl}));
-  if(/\bperd(i|emos)\b/.test(P)&&t==='morte'&&!A.length)continue;
+  if(!A.length&&(cash||e.v||/\b(perd|mort)/.test(P))&&t!=='nasc')continue;
   if(t==='nasc')A=A.some(a=>a.cl==='Bezerros')?A.filter(a=>a.cl==='Bezerros'):[{h:A.length?A.reduce((n,a)=>n+(a.h||1),0):null,cl:'Bezerros'}];
   if(!A.length)A=[{h:null,cl:'Vacas'}];
   out.push({k:'e',t,m:A,w:t==='vac'?dose:'',d:e.d,raw:e.raw})}
+ // "vacinei 30 bois, deu 400 reais": o dinheiro é da vacina, não dos bois
+ if(e.v&&kinds.includes('vac')&&!e.m.length&&(e.c==='Gado'||!e.w)){if(!cash)e.k='g';if(e.k==='g'){e.w='Vacina ou remédio'+(dose?' ('+dose+')':'');e.c=CATS[2]}}
  return out}
 function when(L){
  const P=L.join(' ');let m;
@@ -406,8 +414,8 @@ function parse(raw){
    if(ADJ.test(L[b]||'')){b++;continue}
    if(/^(de|do|da|dos|das|com)$/.test(L[b]||'')&&L[b+1]&&!used(b+1)&&(OF.test(L[b+1])||FREE.test(L[i])&&!STOP.test(L[b+1])&&toNum(L[b+1])===null)){b+=2;continue}
    break}
-  const aim=/^(pro|pra|pros|pras|para|do|da|dos|das|no|na)$/.test(L[a-1]||'')||/^(pra|para)$/.test(L[a-2]||'')&&ACT.test(L[a-1]||'');
-  C.push({a,b,c,n,aim,p:(n?5:0)-(/^(pro|pra|pros|pras|para|do|da|dos|das|com|no|na)$/.test(L[a-1]||'')?3:0)-C.length*.1-(/^(pra|para)$/.test(L[a-2]||'')&&ACT.test(L[a-1]||'')?6:0)})}
+  const aim=/^(pro|pra|pros|pras|para|do|da|dos|das|no|na)$/.test(L[a-1]||'')||/^(pra|para)$/.test(L[a-2]||'')&&(ACT.test(L[a-1]||'')||/[aei]r$/.test(L[a-1]||''));
+  C.push({a,b,c,n,aim,p:(n?5:0)-(/^(pro|pra|pros|pras|para|do|da|dos|das|com|no|na)$/.test(L[a-1]||'')?3:0)-C.length*.1-(/^(pra|para)$/.test(L[a-2]||'')&&(ACT.test(L[a-1]||'')||/[aei]r$/.test(L[a-1]||''))?6:0)})}
  const show=c=>c.n?[c.n.n.toLocaleString('pt-BR'),...T.slice(c.n.j,c.b)].join(' '):T.slice(c.a,c.b).join(' ');
  let w='',cat=8;
  if(C.length){let k=C.indexOf(C.slice().sort((x,y)=>y.p-x.p)[0]);while(k&&L[C[k].a-1]==='e'&&C[k-1].b===C[k].a-1)k--;
