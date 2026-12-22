@@ -144,6 +144,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
 #shot{display:none;max-height:170px;max-width:100%;margin:0 auto 12px;border-radius:6px}
 .miss{border-color:var(--buy)}
 #hint,#said{margin:0}#hint{font-weight:700}.tick{display:flex;align-items:center;gap:12px;min-height:44px}.tick input{width:28px;height:28px;min-height:0;accent-color:var(--green);flex:none}
+.lb{margin:0 0 5px;font-weight:700}.hs{display:grid;gap:8px}.hs div{display:grid;grid-template-columns:92px 1fr 48px;gap:8px}.hs input{text-align:right;font-weight:800}.hs button{background:none;font-weight:700;color:var(--soft)}.hs div button{font-size:26px;line-height:1;padding:0}
 .file{position:relative;margin-bottom:10px}.file input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--tag);outline-offset:2px}
 .alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 32px));display:flex;gap:12px;align-items:center;background:var(--dark);color:#fff;border-radius:14px;padding:6px 16px;min-height:52px;font-weight:700;z-index:5}
@@ -185,7 +186,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
   <label>O que foi<input id="what" autocomplete="off"></label>
   <div class="two"><label>Valor (R$)<input id="val" inputmode="decimal" autocomplete="off"></label><label>Dia<input id="day" type="date"></label></div>
   <label>Tipo<select id="cat"></select></label>
-  <div class="two" id="hrow"><label>Cabeças<input id="qh" inputmode="numeric" autocomplete="off"></label><label>Qual<select id="qc"></select></label></div>
+  <div id="hrow"><p class="lb">Quantas cabeças</p><div class="hs" id="qs"></div></div>
   <label class="tick"><input type="checkbox" id="has">Tenho a nota</label>
   <button class="big">Tá certo</button>
  </form>
@@ -195,7 +196,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
  <h2 id="h4s"></h2>
  <form id="fe" novalidate>
   <p id="esaid" class="small" style="margin:0" hidden></p><p id="ehint" role="status" style="margin:0;font-weight:700" hidden></p>
-  <div class="two"><label>Cabeças<input id="eh" inputmode="numeric" autocomplete="off"></label><label>Qual<select id="ec"></select></label></div>
+  <div><p class="lb">Quantas cabeças</p><div class="hs" id="es"></div></div>
   <label id="ewl">Qual vacina ou remédio<input id="ew" autocomplete="off" placeholder="Ex.: raiva"></label>
   <label>Dia<input id="ed" type="date"></label>
   <button class="big">Tá certo</button>
@@ -228,12 +229,13 @@ const SAMPLE=[['2026-09-08','g','20 sacos de sal mineral',1780,0,1],['2026-09-15
 ].map((a,i)=>({id:'s'+i,d:a[0],k:a[1],w:a[2],v:a[3],c:CATS[a[4]],n:!!a[5],...(a[6]?{h:a[6],cl:a[7]}:{})})).concat([['2026-12-06','nasc',3,'Bezerros',''],['2026-12-11','vac',62,'Vacas','raiva'],['2026-12-15','morte',1,'Vacas','']].map((a,i)=>({id:'e'+i,k:'e',d:a[0],t:a[1],h:a[2],cl:a[3],w:a[4]})));
 const HERD=['Vacas','Bois','Bezerros','Novilhas','Touros','Outros'], HSAMPLE={Vacas:63,Bois:18,Bezerros:31,Novilhas:13,Touros:2,Outros:0};
 const KEY='fazenda-em-dia-1';
-let E=SAMPLE.slice(),H={...HSAMPLE},real=false,farm='',tab='anotar',mon='',cur=null,ecur=null,undo=null,tt;
+let E=SAMPLE.slice(),H={...HSAMPLE},real=false,farm='',tab='anotar',mon='',cur=null,ecur=null,queue=[],undo=null,tt;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,H,real,farm}));return true}catch{setTimeout(()=>toast('Não coube na memória. Guarde uma cópia nos Ajustes.'),50);return false}};
 const okDate=d=>/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d), num=v=>Number.isFinite(+v)&&+v>0?+v:0, txt=(v,n)=>String(v??'').slice(0,n);
 // Só deixa entrar anotação no formato certo, venha da memória ou de uma cópia.
-const clean=a=>(Array.isArray(a)?a:[]).filter(e=>e&&okDate(e.d)&&(e.k==='e'?['nasc','morte','vac'].includes(e.t)&&num(e.h):(e.k==='g'||e.k==='v')&&num(e.v))).map(e=>({id:txt(e.id,40),k:e.k,d:e.d,w:txt(e.w,120),...(e.k==='e'?{t:e.t}:{v:num(e.v),c:CATS.includes(e.c)?e.c:CATS[8],n:!!e.n}),...(num(e.h)?{h:Math.round(num(e.h)),cl:HERD.includes(e.cl)?e.cl:'Outros'}:{}),...(/^data:image\//.test(e.p||'')?{p:e.p}:{}),...(e.f?{f:txt(e.f,40)}:{})}));
+const cleanM=e=>(Array.isArray(e.m)?e.m:[e]).filter(x=>x&&num(x.h)).slice(0,20).map(x=>({h:Math.round(num(x.h)),cl:HERD.includes(x.cl)?x.cl:'Outros'}));
+const clean=a=>(Array.isArray(a)?a:[]).filter(e=>e&&okDate(e.d)&&(e.k==='e'?['nasc','morte','vac'].includes(e.t)&&cleanM(e).length:(e.k==='g'||e.k==='v')&&num(e.v))).map(e=>({id:txt(e.id,40),k:e.k,d:e.d,w:txt(e.w,120),...(e.k==='e'?{t:e.t}:{v:num(e.v),c:CATS.includes(e.c)?e.c:CATS[8],n:!!e.n}),...(cleanM(e).length?{m:cleanM(e)}:{}),...(/^data:image\//.test(e.p||'')?{p:e.p}:{}),...(e.f?{f:txt(e.f,40)}:{})}));
 const cleanH=h=>Object.fromEntries(HERD.map(c=>[c,Number.isFinite(+h?.[c])?Math.round(+h[c]):0]));
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s){real=!!s.real;farm=txt(s.farm,60);const mine=clean(s.E);E=real?mine:SAMPLE.concat(mine.filter(e=>!/^[se]\d+$/.test(e.id)));if(s.H)H=cleanH(s.H);else if(real)H=cleanH({})}}catch{}};
 
@@ -294,13 +296,21 @@ function side(L){ // 'v' venda, 'g' gasto; fraco: 'V' e 'G'; null quando não d�
  return weak}
 
 const kind=t=>/^vaca/.test(t)?'Vacas':/^(boi|garrote)s?$/.test(t)?'Bois':/^bezerr/.test(t)?'Bezerros':/^novilh/.test(t)?'Novilhas':/^touro/.test(t)?'Touros':'Outros';
-// Nascimento, morte e vacina: mexem no gado, não no dinheiro
-function event(raw,e){const P=' '+raw.toLowerCase()+' ',t=/ (nasceu|nasceram|nascimento|pariu|pariram|deu cria|deram cria) /.test(P)?'nasc':/ (morreu|morreram|morte|perdi) /.test(P)?'morte':!e.v&&/ (vacinei|vacinamos|vacinar|vermifuguei|apliquei|dei vacina|dei remédio) /.test(P)?'vac':null;
- if(!t||(/ perdi /.test(P)&&!e.cl))return null;
- let w='',cl=e.cl||(t==='nasc'?'Bezerros':'Vacas'),h=e.h;
- if(t==='nasc'){if(cl!=='Bezerros')h=/ (pariu|deu cria) /.test(P)&&!e.h?1:h||1;cl='Bezerros'}
- if(t==='vac')w=(P.match(/(aftosa|brucelose|raiva|clostridiose|carbúnculo|vermífugo|vermifug|ivermectina|carrapat)/)||[])[1]||'';if(/^vermifug/.test(w))w='vermífugo';if(w==='carrapat')w='carrapaticida';
- return{k:'e',t,h:h||null,cl,w,d:e.d,raw:e.raw}}
+// Nascimento, morte e vacina: mexem no gado, não no dinheiro. Devolve uma lista, porque a pessoa pode falar vários juntos.
+const EVW=[[/^(nasceu|nasceram|nascimento|nascimentos|pariu|pariram|cria)$/,'nasc'],[/^(morreu|morreram|morte|mortes|perdi|perdemos)$/,'morte'],[/^(vacinei|vacinamos|vacinar|vermifuguei|vermifugamos|apliquei)$/,'vac']];
+function events(e){const L=e.L,V=[];
+ L.forEach((t,i)=>{const x=EVW.find(x=>x[0].test(t));if(x&&L[i-1]!=='não'&&!(t==='cria'&&!/^(deu|deram)$/.test(L[i-1]||'')))V.push([i,x[1]]);else if(SELL.test(t)||BUY.test(t))V.push([i,'$'])});
+ let ev=V.filter(v=>v[1]!=='$');if(e.v&&!ev.some(v=>v[1]!=='vac'))ev=[]; // "vacinei, deu 400 reais" é gasto
+ if(!ev.length)return[];
+ const own=a=>(V.filter(v=>v[0]<a.at).at(-1)||V[0])[1],out=[],P=L.join(' '),dose=(P.match(/aftosa|brucelose|raiva|clostridiose|carbúnculo|vermífugo|vermifug|ivermectina|carrapat/)||[''])[0].replace(/^vermifug$/,'vermífugo').replace(/^carrapat$/,'carrapaticida');
+ e.m=e.all.filter(a=>own(a)==='$'&&a.h&&!a.aim).map(({h,cl})=>({h,cl}));
+ for(const t of new Set(ev.map(v=>v[1]))){
+  let A=e.all.filter(a=>own(a)===t).map(({h,cl})=>({h,cl}));
+  if(/\bperd(i|emos)\b/.test(P)&&t==='morte'&&!A.length)continue;
+  if(t==='nasc')A=A.some(a=>a.cl==='Bezerros')?A.filter(a=>a.cl==='Bezerros'):[{h:A.length?A.reduce((n,a)=>n+(a.h||1),0):null,cl:'Bezerros'}];
+  if(!A.length)A=[{h:null,cl:'Vacas'}];
+  out.push({k:'e',t,m:A,w:t==='vac'?dose:'',d:e.d,raw:e.raw})}
+ return out}
 function when(L){
  const P=L.join(' ');let m;
  if(L.includes('anteontem')||/antes de ontem/.test(P))return back(2);
@@ -355,7 +365,8 @@ function parse(raw){
    if(ADJ.test(L[b]||'')){b++;continue}
    if(/^(de|do|da|dos|das|com)$/.test(L[b]||'')&&L[b+1]&&!used(b+1)&&(OF.test(L[b+1])||FREE.test(L[i])&&!STOP.test(L[b+1])&&toNum(L[b+1])===null)){b+=2;continue}
    break}
-  C.push({a,b,c,n,p:(n?5:0)-(/^(pro|pra|pros|pras|para|do|da|dos|das|com|no|na)$/.test(L[a-1]||'')?3:0)-C.length*.1-(/^(pra|para)$/.test(L[a-2]||'')&&ACT.test(L[a-1]||'')?6:0)})}
+  const aim=/^(pro|pra|pros|pras|para|do|da|dos|das|no|na)$/.test(L[a-1]||'')||/^(pra|para)$/.test(L[a-2]||'')&&ACT.test(L[a-1]||'');
+  C.push({a,b,c,n,aim,p:(n?5:0)-(/^(pro|pra|pros|pras|para|do|da|dos|das|com|no|na)$/.test(L[a-1]||'')?3:0)-C.length*.1-(/^(pra|para)$/.test(L[a-2]||'')&&ACT.test(L[a-1]||'')?6:0)})}
  const show=c=>c.n?[c.n.n.toLocaleString('pt-BR'),...T.slice(c.n.j,c.b)].join(' '):T.slice(c.a,c.b).join(' ');
  let w='',cat=8;
  if(C.length){let k=C.indexOf(C.slice().sort((x,y)=>y.p-x.p)[0]);while(k&&L[C[k].a-1]==='e'&&C[k-1].b===C[k].a-1)k--;
@@ -369,18 +380,23 @@ function parse(raw){
  if(w)w=w[0].toUpperCase()+w.slice(1);
  let k=side(L);const inp=[1,2,5,6].includes(cat)||/(^|\s)(sal|raç|farelo|suplemento|ureia|núcleo|adubo|calcário|veneno|luz|energia|água|internet|aluguel|imposto)/i.test(w); // coisa que se compra
  if(k==='V'||!k)k=inp?'g':k&&'v';else if(k==='G')k='g';
- const beast=C.find(c=>c.c===3&&c===(C.slice().sort((x,y)=>y.p-x.p).find(x=>x.c===3)));let h=null,cl=null;
- if(beast){const g=L.slice(beast.a,beast.b).find(t=>lex(t)===3),unit=beast.n&&L[beast.n.j];cl=kind(g);h=beast.n?(UNIT.test(unit)&&!/^cabeças?$/.test(unit)?null:beast.n.n):/s$/.test(g)||/^(gado|boiada)$/.test(g)?null:1}
- return{h,cl,k,w,v:val>0?Math.round(val*100)/100:null,c:CATS[cat],d:when(L),calc,ask,raw:raw.trim()}}
+ // cada animal da frase, com quantas cabeças
+ const m2=C.filter(x=>x.c===3).map(x=>{const g=L.slice(x.a,x.b).find(t=>lex(t)===3),u=x.n&&L[x.n.j];return{at:x.a,aim:x.aim,cl:kind(g),h:x.n?(UNIT.test(u)&&!/^cabeças?$/.test(u)?null:x.n.n):/s$/.test(g)||/^(gado|boiada)$/.test(g)?null:1}});
+ return{L,all:m2,m:m2.filter(x=>x.h&&!x.aim).map(({h,cl})=>({h,cl})),k,w,v:val>0?Math.round(val*100)/100:null,c:CATS[cat],d:when(L),calc,ask,raw:raw.trim()}}
 
 /* telas */
 const months=()=>[...new Set(E.filter(e=>e.k!=='e').map(e=>e.d.slice(0,7)))].sort();
 const mname=m=>MES[+m.slice(5)-1]+' de '+m.slice(0,4);
 const EV={nasc:['Nasceu','Nasceram'],morte:['Morreu','Morreram'],vac:['Vacinou','Vacinou']};
 const one=(c,n)=>n===1?({Vacas:'vaca',Bois:'boi',Bezerros:'bezerro',Novilhas:'novilha',Touros:'touro',Outros:'cabeça'})[c]:c==='Outros'?'cabeças':c.toLowerCase();
-const move=e=>e.k==='e'?(e.t==='nasc'?e.h:e.t==='morte'?-e.h:0):e.h?(e.k==='v'?-e.h:e.h):0;
-const count=c=>H[c]+E.reduce((t,e)=>t+(e.cl===c?move(e):0),0);
-const erow=e=>`<li><button data-e="${esc(e.id)}"><span class="day">${+e.d.slice(8)}</span><span><b style="color:var(--ink);font-size:17px">${e.k==='e'?`${EV[e.t][e.h===1?0:1]} ${e.h.toLocaleString('pt-BR')} ${one(e.cl,e.h)}`:(e.k==='v'?'Vendeu ':'Comprou ')+e.h.toLocaleString('pt-BR')+' '+one(e.cl,e.h)}</b>${e.d.slice(8)}/${e.d.slice(5,7)}${e.k==='e'&&e.w?', '+esc(e.w):''}</span><strong class="${move(e)<0?'buy':'sell'}">${move(e)?(move(e)>0?'+':'−')+' '+Math.abs(move(e)).toLocaleString('pt-BR'):''}</strong></button></li>`;
+const heads=e=>e.m||(e.h?[{h:e.h,cl:e.cl}]:[]); // versões antigas guardavam um só
+const sign=e=>e.k==='e'?({nasc:1,morte:-1})[e.t]||0:e.k==='v'?-1:1, move=e=>sign(e)*heads(e).reduce((n,x)=>n+x.h,0);
+const count=c=>H[c]+E.reduce((t,e)=>t+sign(e)*heads(e).reduce((n,x)=>n+(x.cl===c?x.h:0),0),0);
+const say=m=>m.map(x=>x.h.toLocaleString('pt-BR')+' '+one(x.cl,x.h)).join(', ').replace(/, ([^,]*)$/,' e $1');
+const hrow=(x={})=>`<div><input inputmode="numeric" autocomplete="off" aria-label="Cabeças" value="${x.h||''}"><select aria-label="Qual animal">${HERD.map(c=>`<option value="${c}"${c===(x.cl||'Vacas')?' selected':''}>${c==='Bois'?'Bois e garrotes':c}</option>`).join('')}</select><button type="button" data-rm aria-label="Tirar">×</button></div>`;
+const fill=(i,m)=>$(i).innerHTML=(m?.length?m:[{}]).map(hrow).join('')+'<button type="button" data-add>+ outro animal</button>';
+const read=i=>[...$(i).querySelectorAll('div')].map(d=>({h:parseInt(d.children[0].value.replace(/\D/g,''))||0,cl:d.children[1].value})).filter(x=>x.h);
+const erow=e=>`<li><button data-e="${esc(e.id)}"><span class="day">${+e.d.slice(8)}</span><span><b style="color:var(--ink);font-size:17px">${e.k==='e'?EV[e.t][Math.abs(heads(e).reduce((n,x)=>n+x.h,0))===1?0:1]+' '+say(heads(e)):(e.k==='v'?'Vendeu ':'Comprou ')+say(heads(e))}</b>${e.d.slice(8)}/${e.d.slice(5,7)}${e.k==='e'&&e.w?', '+esc(e.w):''}</span><strong class="${move(e)<0?'buy':'sell'}">${move(e)?(move(e)>0?'+':'−')+' '+Math.abs(move(e)).toLocaleString('pt-BR'):''}</strong></button></li>`;
 const row=e=>e.k==='e'?erow(e):`<li><button data-e="${esc(e.id)}"><span class="day">${+e.d.slice(8)}</span><span><b style="color:var(--ink);font-size:17px">${esc(e.w)}</b>${esc(e.c)}${e.n?', com nota':', sem nota'}</span><strong class="${e.k==='v'?'sell':'buy'}">${e.k==='v'?'+':'−'} ${brl(e.v)}</strong></button></li>`;
 const by=(a,b)=>b.d.localeCompare(a.d)||String(b.id).localeCompare(String(a.id));
 const totals=L=>{const s=k=>L.filter(e=>e.k===k).reduce((t,e)=>t+Math.round(e.v*100),0);const g=s('g'),v=s('v');return{g:g/100,v:v/100,r:(v-g)/100}};
@@ -406,7 +422,7 @@ function draw(){
  {const c=HERD.map(k=>[k,count(k)]),n=c.reduce((q,k)=>q+Math.max(0,k[1]),0);$('heads').textContent=n.toLocaleString('pt-BR')+(n===1?' cabeça':' cabeças');
  $('herdnote').textContent=c.some(k=>k[1]<0)?'Saiu mais gado do que você tinha anotado. Acerte os números.':n?'Venda, compra, nascimento e morte mudam sozinhos. Se precisar, corrija aqui.':'Digite quanto você tem hoje. Depois muda sozinho.';
  $('herd').innerHTML=c.map(([k,v])=>`<li><label>${k==='Bois'?'Bois e garrotes':k}<input data-h="${k}" inputmode="numeric" value="${Math.max(0,v)}"></label></li>`).join('');
- $('moves').innerHTML=E.filter(e=>e.h).sort(by).slice(0,15).map(erow).join('')||'<li class="empty">Nada ainda. Fale “nasceram 3 bezerros” na tela Anotar.</li>'}
+ $('moves').innerHTML=E.filter(e=>heads(e).length).sort(by).slice(0,15).map(erow).join('')||'<li class="empty">Nada ainda. Fale “nasceram 3 bezerros” na tela Anotar.</li>'}
  const A=L.slice().reverse(),no=A.filter(e=>!e.n).length;
  $('doc').innerHTML=`<h2>Fechamento de ${mname(mon).toLowerCase()}</h2><dl><dt>Vendeu</dt><dd>${brl(t.v)}</dd><dt>Gastou</dt><dd>${brl(t.g)}</dd><dt>${t.r<0?'Faltou':'Sobrou'}</dt><dd>${brl(Math.abs(t.r))}</dd></dl><table><thead><tr><th>Dia</th><th>O que foi</th><th>Valor</th><th>Nota</th></tr></thead><tbody>${A.map(e=>`<tr><td>${e.d.slice(8)}/${e.d.slice(5,7)}</td><td>${esc(e.w)}</td><td class="${e.k==='v'?'sell':'buy'}">${e.k==='v'?'+':'−'} ${brl(e.v)}</td><td>${e.n?'Sim':'Não'}</td></tr>`).join('')}</tbody></table>`;
  $('warn').hidden=!no;$('warn').textContent=no===1?'1 anotação está sem nota. Se achar o papel, toque nela em Meu mês e marque “Tenho a nota”.':no+' anotações estão sem nota. Se achar os papéis, toque nelas em Meu mês e marque “Tenho a nota”.';
@@ -420,7 +436,7 @@ const go=t=>{tab=t;$('toast').hidden=true;draw();scrollTo(0,0)};
 /* conferir e guardar */
 function check(e,title,hint){
  cur=e;$('okh').textContent=title;$('hint').textContent=hint||'';$('hint').hidden=!hint;
- $('kv').checked=e.k==='v';$('kg').checked=e.k==='g';$('said').hidden=!e.raw;$('said').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);$('qh').value=e.h||'';$('qc').value=e.cl||'Vacas';$('hrow').hidden=e.c!=='Gado';
+ $('kv').checked=e.k==='v';$('kg').checked=e.k==='g';$('said').hidden=!e.raw;$('said').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);fill('qs',e.raw||e.id?heads(e):[]);$('hrow').hidden=e.c!=='Gado';
  for(const i of['what','val'])$(i).classList.toggle('miss',!$(i).value);
  $('del').hidden=!e.id;$('shot').style.display=e.p?'block':'none';if(e.p)$('shot').src=e.p;else $('shot').removeAttribute('src');
  if(!$('dok').open)$('dok').showModal();$('dok').scrollTop=0}
@@ -430,17 +446,19 @@ $('f').onsubmit=ev=>{ev.preventDefault();
  $('val').classList.toggle('miss',!v);$('what').classList.toggle('miss',!w);
  if(!$('kv').checked&&!$('kg').checked){$('hint').hidden=false;$('hint').textContent='Foi gasto ou venda? Toque em um dos dois.';$('dok').scrollTop=0;return}
  if(!v||!w){$('hint').hidden=false;$('hint').textContent=!v?'Faltou o valor. Quanto deu?':'Faltou dizer o que foi.';$(!v?'val':'what').focus();return}
- const old=E.slice(),wasReal=real,e={id:cur.id||String(Date.now()),k:$('kv').checked?'v':'g',w,v,d:$('day').value||today(),c:$('cat').value,n:$('has').checked,...(cur.p?{p:cur.p}:{}),...(cur.f?{f:cur.f}:{})},hh=$('cat').value==='Gado'?parseInt($('qh').value.replace(/\D/g,''))||0:0;if(hh){e.h=hh;e.cl=$('qc').value}
+ const old=E.slice(),wasReal=real,e={id:cur.id||String(Date.now()),k:$('kv').checked?'v':'g',w,v,d:$('day').value||today(),c:$('cat').value,n:$('has').checked,...(cur.p?{p:cur.p}:{}),...(cur.f?{f:cur.f}:{})},hm=$('cat').value==='Gado'?read('qs'):[],hh=hm.reduce((n,x)=>n+x.h,0);if(hh)e.m=hm
  navigator.storage?.persist?.().catch(()=>{});E=E.filter(x=>x.id!==e.id).concat(e);mon=e.d.slice(0,7);save();$('dok').close();draw();
- toast(cur.id?'Anotação corrigida':hh?`Anotado! ${e.k==='v'?(hh===1?'Saiu':'Saíram'):(hh===1?'Entrou':'Entraram')} ${hh} ${one(e.cl,hh)}`:'Anotado!',()=>{E=old;real=wasReal;save();draw()})};
+ const nx=queue.shift();if(nx){checkEv(nx,'Agora o gado. Confere e toque em “Tá certo”.');return}
+ toast(cur.id?'Anotação corrigida':hh?`Anotado! ${e.k==='v'?(hh===1?'Saiu':'Saíram'):(hh===1?'Entrou':'Entraram')} ${say(hm)}`:'Anotado!',()=>{E=old;real=wasReal;save();draw()})};
 $('del').onclick=()=>{const old=E.slice();E=E.filter(x=>x.id!==cur.id);save();$('dok').close();draw();toast('Apagado',()=>{E=old;save();draw()})};
 /* nasceu, morreu, vacinei */
-function checkEv(e,hint){ecur=e;$('h4s').textContent={nasc:'Nasceu',morte:'Morreu',vac:'Vacinei'}[e.t];$('ewl').hidden=e.t!=='vac';$('eh').value=e.h||'';$('ec').value=e.cl;$('ew').value=e.w||'';$('ed').value=e.d;
+function checkEv(e,hint){ecur=e;$('h4s').textContent={nasc:'Nasceu',morte:'Morreu',vac:'Vacinei'}[e.t];$('ewl').hidden=e.t!=='vac';fill('es',heads(e));$('ew').value=e.w||'';$('ed').value=e.d;
  $('esaid').hidden=!e.raw;$('esaid').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('ehint').hidden=!hint;$('ehint').textContent=hint||'';$('edel').hidden=!e.id;$('dev').showModal()}
-$('fe').onsubmit=ev=>{ev.preventDefault();const h=parseInt($('eh').value.replace(/\D/g,''))||0;$('eh').classList.toggle('miss',!h);if(!h){$('ehint').hidden=false;$('ehint').textContent='Quantas cabeças?';$('eh').focus();return}
- const old=E.slice(),e={id:ecur.id||String(Date.now()),k:'e',t:ecur.t,h,cl:$('ec').value,w:ecur.t==='vac'?$('ew').value.trim():'',d:$('ed').value||today()};E=E.filter(x=>x.id!==e.id).concat(e);save();$('dev').close();draw();toast('Anotado!',()=>{E=old;save();draw()})};
+$('fe').onsubmit=ev=>{ev.preventDefault();const m=read('es');if(!m.length){$('ehint').hidden=false;$('ehint').textContent='Quantas cabeças?';$('es').querySelector('input')?.focus();return}
+ const old=E.slice(),e={id:ecur.id||String(Date.now()),k:'e',t:ecur.t,m,w:ecur.t==='vac'?$('ew').value.trim():'',d:$('ed').value||today()};E=E.filter(x=>x.id!==e.id).concat(e);save();$('dev').close();draw();const nx=queue.shift();if(nx){checkEv(nx,'Tem mais um. Confere e toque em “Tá certo”.');return}
+ toast('Anotado! '+EV[e.t][m.reduce((n,x)=>n+x.h,0)===1?0:1]+' '+say(m),()=>{E=old;save();draw()})};
 $('edel').onclick=()=>{const old=E.slice();E=E.filter(x=>x.id!==ecur.id);save();$('dev').close();draw();toast('Apagado',()=>{E=old;save();draw()})};
-function understood(s){const e=parse(s),L=[],x=event(s,e);if(x){checkEv(x,x.h?'Confere e toque em “Tá certo”.':'Quantas cabeças?');return}
+function understood(s){const e=parse(s),L=[],X=events(e);queue=[];if(X.length){if(e.v)queue=X;else{queue=X.slice(1);checkEv(X[0],X[0].m.every(a=>a.h)?'Confere e toque em “Tá certo”.':'Quantas cabeças?');return}}
  if(!e.k)L.push('Foi gasto ou venda? Toque em um dos dois.');
  if(!e.w)L.push('Não peguei o que foi. Escreva embaixo.');
  if(!e.v)L.push(e.ask||'Faltou o valor. Quanto deu?');
@@ -490,14 +508,14 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
 /* toques gerais */
 document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(b)go(b.dataset.t)};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-for(const i of['last','all','moves'])$(i).onclick=ev=>{const b=ev.target.closest('[data-e]'),e=b&&E.find(x=>String(x.id)===b.dataset.e);if(e)e.k==='e'?checkEv({...e}):check({...e},'Corrigir anotação')};
+for(const i of['last','all','moves'])$(i).onclick=ev=>{const b=ev.target.closest('[data-e]'),e=b&&E.find(x=>String(x.id)===b.dataset.e);if(e)queue=[],e.k==='e'?checkEv({...e}):check({...e},'Corrigir anotação')};
 $('prev').onclick=()=>{mon=months().filter(x=>x<mon).at(-1);draw()};$('next').onclick=()=>{mon=months().find(x=>x>mon);draw()};
 const swap=()=>{const o=[E,H,real];E=real?SAMPLE.slice():[];H=real?{...HSAMPLE}:cleanH({});real=!real;mon='';save();$('dcfg').open&&$('dcfg').close();draw();toast(real?'Pronto, é tudo seu':'Exemplos de volta',()=>{[E,H,real]=o;save();draw()})};
 $('reset').onclick=$('mine').onclick=swap;
 $('cfg').onclick=()=>$('dcfg').showModal();$('now').onclick=()=>{mon='';go('mes')};
 $('nome').onchange=()=>{farm=$('nome').value.trim().slice(0,60);save();draw()};
 $('herd').onchange=ev=>{const c=ev.target.dataset.h;if(!c)return;const old={...H};H[c]+=(parseInt(ev.target.value.replace(/\D/g,''))||0)-count(c);save();draw();toast('Gado acertado',()=>{H=old;save();draw()})};
-document.querySelector('.three').onclick=ev=>{const t=ev.target.dataset.ev;if(t)checkEv({t,h:null,cl:t==='nasc'?'Bezerros':'Vacas',d:today()})};
+document.querySelector('.three').onclick=ev=>{const t=ev.target.dataset.ev;if(t)queue=[],checkEv({t,m:[{h:null,cl:t==='nasc'?'Bezerros':'Vacas'}],d:today()})};
 $('toast').lastElementChild.onclick=()=>{undo?.();$('toast').hidden=true};
 
 /* PDF do contador */
@@ -537,7 +555,8 @@ $('back').onchange=async()=>{const f=$('back').files[0];$('back').value='';if(!f
   E=clean(s.E);H=cleanH(s.H);real=!!s.real;farm=txt(s.farm,60);mon='';save();$('dcfg').close();draw();toast('Cópia trazida de volta',()=>{[E,H,real,farm]=o;save();draw()})}
  catch{$('dcfg').close();toast('Esse arquivo não é uma cópia do Fazenda em Dia.')}};
 $('cat').onchange=()=>$('hrow').hidden=$('cat').value!=='Gado';
-$('qc').innerHTML=$('ec').innerHTML=HERD.map(c=>`<option value="${c}">${c==='Bois'?'Bois e garrotes':c}</option>`).join('');
+for(const i of['qs','es'])$(i).onclick=ev=>{const t=ev.target;if(t.dataset.add!=null){t.insertAdjacentHTML('beforebegin',hrow());t.previousElementSibling.querySelector('input').focus()}else if(t.dataset.rm!=null){t.parentNode.remove();if(!$(i).querySelector('div'))fill(i)}};
+for(const i of['dok','dev'])$(i).querySelector('[data-x]').addEventListener('click',()=>queue=[]);
 $('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 load();draw();sweep();
 }
