@@ -212,7 +212,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
  <button class="big" id="acc" style="margin-bottom:12px"></button>
  <p id="where" style="margin:0 0 12px"></p>
  <button class="big alt" id="bak" style="margin-bottom:10px">Guardar uma cópia</button>
- <div class="file big btn alt">Trazer uma cópia de volta<input type="file" id="back" accept=".json,application/json" aria-label="Trazer uma cópia de volta"></div>
+ <div class="file big btn alt" id="bring">Trazer uma cópia de volta<input type="file" id="back" accept=".json,application/json" aria-label="Trazer uma cópia de volta"></div>
  <button class="plain" id="priv">Privacidade</button><button class="plain" id="reset"></button><button class="plain" data-x>Voltar</button>
 </dialog>
 <dialog id="dconta" aria-labelledby="h6s">
@@ -231,7 +231,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
   <button class="big alt" id="syn" style="margin-bottom:10px">Guardar na nuvem agora</button>
   <button class="big alt" id="out">Sair deste celular</button>
   <details style="margin-top:22px"><summary style="cursor:pointer;padding:12px 0;font-weight:700;color:var(--buy)">Apagar minha conta</summary>
-   <p style="margin:0 0 10px">Apaga pra sempre a conta, as anotações e as fotos. Não dá pra desfazer. Se quiser guardar algo, faça uma cópia antes.</p>
+   <p style="margin:0 0 10px">Apaga pra sempre a conta, as anotações e as fotos. Não dá pra desfazer. Se quiser guardar algo, toque antes em “Baixar meus dados”, nos Ajustes.</p>
    <label>Escreva APAGAR<input id="sure" autocomplete="off" autocapitalize="characters"></label>
    <button class="big" id="kill" style="background:#a8391d;margin-top:10px">Apagar tudo pra sempre</button></details>
  </div>
@@ -589,10 +589,11 @@ async function give(f){
 $('send').onclick=()=>file&&give(file);
 
 /* cópia de segurança */
-$('bak').onclick=()=>{const b=$('bak');if(b.ready){give(b.ready);b.ready=null;b.textContent='Guardar uma cópia';return}
+const bakName=()=>meta.uid?'Baixar meus dados':'Guardar uma cópia';
+$('bak').onclick=()=>{const b=$('bak');if(b.ready){give(b.ready);b.ready=null;b.textContent=bakName();return}
  b.disabled=true;(async()=>{const fotos={};for(const e of E)if(e.f){const u=await getPic(e.f);if(u)fotos[e.f]=u}
  b.ready=new File([JSON.stringify({app:'fazenda-em-dia',E,H,real,farm,fotos})],`Fazenda em Dia ${today()}.json`,{type:'application/json'});b.disabled=false;b.textContent='Pronto. Toque pra guardar'})()};
-$('back').onchange=async()=>{const f=$('back').files[0];$('back').value='';if(!f)return;
+$('back').onchange=async()=>{const f=$('back').files[0];$('back').value='';if(!f||meta.uid)return;
  try{const s=JSON.parse(await f.text());if(s?.app!=='fazenda-em-dia'||!Array.isArray(s.E))throw 0;const o=[E,H,real,farm];
   for(const[k,u]of Object.entries(s.fotos||{}))if(/^f\d+$/.test(k)&&/^data:image\/jpeg/.test(u))await putPic(k,u);
   E=clean(s.E);H=cleanH(s.H);real=!!s.real;farm=txt(s.farm,60);mon='';save();$('dcfg').close();draw();toast('Cópia trazida de volta',()=>{[E,H,real,farm]=o;save();draw()})}
@@ -648,7 +649,7 @@ async function sync(){
  catch(e){st=/fetch|network|rede|load failed/i.test(e?.message||'')||!navigator.onLine?'sem':/jwt|401|refresh|session/i.test((e?.message||'')+(e?.status||'')+(e?.code||''))?'login':'erro';if(st==='login')user=null;else later(60000)}
  finally{busy=false;paintCloud();if(again){again=false;later()}}}
 function paintCloud(){const on=!!meta.uid,n=waiting();
- $('ban2').hidden=!real||on;$('cloud').hidden=!on;$('reset').hidden=on;$('acc').textContent=on?'Minha conta':'Entrar ou criar conta';
+ $('ban2').hidden=!real||on;$('cloud').hidden=!on;$('reset').hidden=on;$('bring').hidden=on;$('bak').className=on?'plain':'big alt';if(!$('bak').ready&&!$('bak').disabled)$('bak').textContent=bakName();$('acc').textContent=on?'Minha conta':'Entrar ou criar conta';
  const s=!on?'':st==='login'?'Entre de novo na sua conta pra guardar na nuvem.':n?(st==='indo'?'Guardando na nuvem...':`${n} ${n===1?'mudança esperando':'mudanças esperando'} pra subir. Vai sozinho quando tiver internet.`):st==='ok'?'Tudo guardado na sua conta.':st==='indo'?'Conferindo a nuvem...':'Guardado neste celular. Falta conferir a nuvem.';
  $('cloud').textContent=s;$('where').innerHTML=on?'Suas anotações ficam neste celular e na sua conta.':'Suas anotações ficam guardadas <b>só neste celular</b>. Crie uma conta ou guarde uma cópia.';
  if(mode==='conta'&&$('dconta').open)$('cmsg').textContent=meta.mail+'. '+s}
