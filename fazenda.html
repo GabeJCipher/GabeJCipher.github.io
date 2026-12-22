@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fazenda em Dia</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Fazenda em Dia">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#4b8f3c,#0b1a10);--paper:light-dark(#f3f8ec,#12241a);--card:light-dark(#fff,#1c3325);--ink:light-dark(#1b2e1f,#eef6e6);--soft:light-dark(#53665a,#a9bfae);--line:light-dark(#d5e2cb,#2f4b39);--green:light-dark(#1d5a33,#2c7a47);--sell:light-dark(#22713c,#7fd495);--buy:light-dark(#a8391d,#ff9d80);--tag:#ffd21f;--dark:#1b2e1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 26px/1.12 "Alfa Slab One",Rockwell,serif;margin:0}
+button,input,select,textarea,.btn{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:0;min-height:48px;border-radius:14px}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px;box-shadow:0 0 0 2px var(--dark)}
+#app{max-width:480px;min-height:100%;margin:auto;background:var(--paper);display:flex;flex-direction:column}
+main{flex:1;padding:20px 18px 28px}main[hidden]{display:none}
+.big{display:block;width:100%;font-weight:800;font-size:19px;padding:14px;background:var(--green);color:#fff;text-align:center;text-decoration:none}
+.plain{width:100%;background:none;font-weight:700;color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+.scene{display:block;width:100%;height:auto}
+.act{display:grid;gap:14px;margin:18px 0 26px}
+.act button{display:flex;align-items:center;gap:18px;padding:20px 22px;text-align:left;border-radius:22px;font-weight:800;font-size:27px;line-height:1.1}
+.act svg{flex:none;width:62px;height:62px}
+.act small{display:block;font-weight:500;font-size:16px;line-height:1.3;margin-top:5px}
+#say{background:var(--tag);color:var(--dark)}#pic{background:var(--green);color:#fff}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list button{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;padding:11px 0;background:none;text-align:left;border-radius:0;border-bottom:1px solid var(--line)}
+.list b{display:block;font-weight:700;line-height:1.25}.list span{font-size:14px;color:var(--soft)}
+.list strong{font-weight:800;white-space:nowrap}
+.sell{color:var(--sell)}.buy{color:var(--buy)}
+.day{width:44px;height:44px;border-radius:10px;background:var(--line);display:grid;place-content:center;font-weight:800;font-size:18px;color:var(--ink)}
+h3{font-size:19px;font-weight:800;margin:0}
+.empty{padding:22px 0;color:var(--soft)}
+</style>
+<svg class="scene" id="scene" viewBox="0 0 480 168" role="img" aria-label="Porteira com a placa Fazenda em Dia e um boi de brinco amarelo">
+ <rect width="480" height="168" fill="#cfeaf4"/><circle cx="438" cy="32" r="18" fill="#ffd21f"/>
+ <path d="M0 96Q90 52 190 86T370 72T480 90V168H0Z" fill="#9ccb7a"/><path d="M0 126Q130 98 270 122T480 116V168H0Z" fill="#6fae52"/><path d="M0 154Q160 138 300 150T480 146V168H0Z" fill="#4b8f3c"/>
+ <g fill="#8a5a34"><rect y="122" width="480" height="6"/><rect y="140" width="480" height="6"/></g>
+ <g fill="#6b4226"><rect x="26" y="16" width="16" height="152"/><rect x="330" y="16" width="16" height="152"/><rect x="12" y="10" width="348" height="15" rx="3"/></g>
+ <path d="M80 25V38M292 25V38" stroke="#3f2a18" stroke-width="4"/><rect x="58" y="38" width="256" height="68" rx="7" fill="#a86c3c"/><rect x="63" y="43" width="246" height="58" rx="4" fill="none" stroke="#7d4b26" stroke-width="2.5"/>
+ <text x="186" y="81" text-anchor="middle" font-family="'Alfa Slab One',Rockwell,serif" font-size="27" fill="#fff">Fazenda em Dia</text>
+ <g transform="translate(410 112) scale(.44)"><path d="M-92 150Q-100 40 0 34T92 150Z" fill="#e4e2da"/><path d="M-44-66Q-74-84-70-118Q-48-104-24-80ZM44-66Q74-84 70-118Q48-104 24-80Z" fill="#5a4a3c"/><path d="M-46-48Q-104-46-122 2Q-84 14-48-16ZM46-48Q104-46 122 2Q84 14 48-16Z" fill="#d3d0c6"/><path d="M-54-58Q0-96 54-58Q58 0 40 62Q0 92-40 62Q-58 0-54-58Z" fill="#f6f5f0"/><ellipse cy="62" rx="46" ry="31" fill="#5b4a47"/><circle cx="-17" cy="57" r="7" fill="#2b2020"/><circle cx="17" cy="57" r="7" fill="#2b2020"/><circle cx="-30" cy="-16" r="9" fill="#1d1714"/><circle cx="30" cy="-16" r="9" fill="#1d1714"/><path d="M82-18h24l14 22v40H70V4Z" fill="#ffd21f" stroke="#b98f00" stroke-width="4"/></g>
+</svg>
+
+<main id="t-anotar">
+ <h1>Comprou ou vendeu?</h1>
+ <div class="act">
+  <button id="say"><svg viewBox="0 0 62 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="21" y="5" width="20" height="33" rx="10" fill="currentColor"/><path d="M11 29a20 20 0 0 0 40 0M31 49v8M21 57h20"/></svg><span>Falar<small>Conta o que foi e quanto deu</small></span></button>
+  <button id="pic"><svg viewBox="0 0 62 62"><path d="M22 12h18l5 8h9q4 0 4 4v26q0 4-4 4H8q-4 0-4-4V24q0-4 4-4h9Z" fill="currentColor"/><circle cx="31" cy="36" r="11" fill="#ffd21f"/></svg><span>Foto da nota<small>Guarda a nota aqui</small></span></button>
+ </div>
+ <h3>Últimas anotações</h3>
+ <ul class="list" id="last"></ul>
+ <p class="small" id="note"></p>
+ <button class="plain" id="reset"></button>
+</main>
+
+<style>
+.mon{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-bottom:16px}
+.mname{font-size:21px}.mon button{background:var(--card);font-size:24px;font-weight:800}.mon button:disabled{opacity:.3;cursor:default}
+.left{background:var(--tag);color:var(--dark);clip-path:polygon(15% 0,85% 0,100% 24%,100% 100%,0 100%,0 24%);padding:20px 16px 24px;text-align:center}
+.left i{display:block;width:18px;height:18px;border-radius:50%;background:var(--paper);margin:0 auto 10px}
+.left span{font-weight:700;font-size:19px}.left b{display:block;font:400 clamp(32px,11vw,46px)/1.1 "Alfa Slab One",Rockwell,serif}
+.bars{display:grid;gap:14px;margin:22px 0 28px}
+.bars p{display:flex;justify-content:space-between;gap:12px;margin:0 0 5px;font-weight:700}
+.bars div div{height:20px;border-radius:6px;background:var(--line);overflow:hidden}.bars div div i{display:block;height:100%;min-width:3px}
+.cat div div{height:10px}
+</style>
+<main id="t-mes" hidden>
+ <div class="mon"><button id="prev" aria-label="Mês anterior">‹</button><h1 class="mname"></h1><button id="next" aria-label="Próximo mês">›</button></div>
+ <div id="sum"></div>
+ <h3>Tudo que foi anotado</h3>
+ <ul class="list" id="all"></ul>
+</main>
+
+<style>
+.doc{background:var(--card);border-radius:6px;padding:18px 16px;margin:16px 0;box-shadow:0 2px 0 var(--line)}
+.doc h2{font-size:20px}
+.doc dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:12px 0;font-weight:700}.doc dd{margin:0;text-align:right}
+.doc table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.3}.doc th{text-align:left;font-weight:700;color:var(--soft)}
+.doc th,.doc td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}.doc td:nth-child(3){text-align:right;white-space:nowrap}.doc th:nth-child(3){text-align:right}
+.warn{background:var(--tag);color:var(--dark);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:700}
+</style>
+<main id="t-contador" hidden>
+ <h1>Pro contador</h1>
+ <p style="margin:8px 0 0">O mês sai arrumado. É só mandar.</p>
+ <div class="doc" id="doc"></div>
+ <p class="warn" id="warn"></p>
+ <a class="btn big" id="wa" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+ <button class="plain" id="copy">Copiar o fechamento</button>
+ <p class="small">Nesta versão de teste vai o texto. No aplicativo pronto, a ideia é ir um PDF com as fotos das notas.</p>
+</main>
+
+<style>
+nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--dark);padding:6px 6px max(6px,env(safe-area-inset-bottom,0px));z-index:2}
+nav button{display:grid;justify-items:center;gap:3px;padding:8px 2px;background:none;color:#cfe0d2;font-weight:700;font-size:15px;line-height:1.1}
+nav button[aria-current=page]{background:var(--tag);color:var(--dark)}nav svg{width:26px;height:26px}
+dialog{border:0;padding:22px 18px max(18px,env(safe-area-inset-bottom,0px));width:100%;max-width:480px;max-height:94%;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--paper);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#0b1a10b3}
+dialog h2{margin-bottom:12px}
+#mic{display:grid;place-content:center;width:112px;height:112px;border-radius:50%;margin:4px auto 6px;background:var(--tag);color:var(--dark)}#mic svg{width:58px;height:58px}.on #mic{background:#a8391d;color:#fff}#sayhint{min-height:1.4em;margin:0 0 10px;text-align:center;font-weight:700}
+.wave{display:flex;gap:6px;justify-content:center;align-items:center;height:56px;margin:4px 0 8px}.wave i{width:7px;height:14px;border-radius:4px;background:var(--green)}
+.on .wave i{animation:w .7s ease-in-out infinite alternate}.wave i:nth-child(2n){animation-delay:-.3s}.wave i:nth-child(3n){animation-delay:-.5s}@keyframes w{to{height:50px}}
+textarea,input,select{width:100%;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-size:18px;min-height:50px}
+textarea{min-height:84px;resize:vertical;display:block}
+.say{display:grid;gap:8px;margin:10px 0 16px}.say button{background:var(--card);border:2px solid var(--line);padding:10px 14px;text-align:left;line-height:1.3}
+form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0}.seg label{display:block;position:relative}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:block;text-align:center;padding:12px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:800}
+.seg input:checked+span{background:var(--c);border-color:var(--c);color:#fff}.seg input:focus-visible+span{outline:3px solid var(--tag);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#shot{display:none;max-height:170px;max-width:100%;margin:0 auto 12px;border-radius:6px}
+.miss{border-color:var(--buy)}
+#hint{margin:0}.tick{display:flex;align-items:center;gap:12px;min-height:44px}.tick input{width:28px;height:28px;min-height:0;accent-color:var(--green);flex:none}
+.file{position:relative;margin-bottom:10px}.file input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--tag);outline-offset:2px}
+.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 32px));display:flex;gap:12px;align-items:center;background:var(--dark);color:#fff;border-radius:14px;padding:6px 16px;min-height:52px;font-weight:700;z-index:5}
+#toast[hidden]{display:none}#toast button{background:none;color:var(--tag);font-weight:800}
+</style>
+<nav aria-label="Telas">
+ <button data-t="anotar"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 22l1-6L17 4l5 5L10 21Z"/></svg>Anotar</button>
+ <button data-t="mes"><svg viewBox="0 0 26 26" fill="currentColor"><rect x="3" y="13" width="5" height="10"/><rect x="10.500" y="4" width="5" height="19"/><rect x="18" y="9" width="5" height="14"/></svg>Meu mês</button>
+ <button data-t="contador"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h11l5 5v15H5ZM9 13h8M9 18h8"/></svg>Contador</button>
+</nav>
+</div>
+
+<dialog id="dsay" aria-labelledby="h1s">
+ <h2 id="h1s">Pode falar</h2>
+ <button id="mic" aria-label="Falar de novo"><svg viewBox="0 0 62 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="21" y="5" width="20" height="33" rx="10" fill="currentColor"/><path d="M11 29a20 20 0 0 0 40 0M31 49v8M21 57h20"/></svg></button>
+ <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p id="sayhint" role="status"></p>
+ <label for="txt" class="small" style="margin-bottom:10px">O que você falar aparece aqui. Também dá pra escrever.</label>
+ <textarea id="txt" placeholder="Ex.: comprei 5 rolos de arame, deu 1.200 reais"></textarea>
+ <p class="small" style="margin:14px 0 0">Exemplos do que falar:</p>
+ <ul class="small" id="ex" style="margin:4px 0 16px;padding-left:20px"></ul>
+ <button class="big" id="go">Anotar</button><button class="plain" data-x>Voltar</button>
+</dialog>
+
+<dialog id="dpic" aria-labelledby="h2s">
+ <h2 id="h2s">Foto da nota</h2>
+ <div class="file big btn">Tirar foto ou escolher<input type="file" id="file" accept="image/*" aria-label="Tirar foto ou escolher"></div>
+ <button class="big alt" id="demo">Usar uma nota de exemplo</button><button class="plain" data-x>Voltar</button>
+</dialog>
+
+<dialog id="dok" aria-labelledby="okh">
+ <h2 id="okh"></h2>
+ <img id="shot" alt="Foto da nota">
+ <form id="f" novalidate>
+  <p id="hint" class="small" role="status"></p>
+  <fieldset class="seg"><label style="--c:#a8391d"><input type="radio" name="k" value="g" id="kg"><span>Gastei</span></label><label style="--c:#22713c"><input type="radio" name="k" value="v" id="kv"><span>Vendi</span></label></fieldset>
+  <label>O que foi<input id="what" autocomplete="off"></label>
+  <div class="two"><label>Valor (R$)<input id="val" inputmode="decimal" autocomplete="off"></label><label>Dia<input id="day" type="date"></label></div>
+  <label>Tipo<select id="cat"></select></label>
+  <label class="tick"><input type="checkbox" id="has">Tenho a nota</label>
+  <button class="big">Tá certo</button>
+ </form>
+ <button class="plain" id="del" hidden style="color:var(--buy)">Apagar esta anotação</button><button class="plain" data-x>Voltar</button>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const CATS=['Ração e sal','Diesel','Remédio e vacina','Gado','Leite','Conserto','Funcionário','Frete','Outros'];
+const MES='Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
+const PH=['Comprei 10 sacos de sal, deu 900 reais','Vendi 2 bezerros por 5 mil','Paguei 640 de diesel'];
+// Dados de exemplo: [dia, gasto/venda, o que, valor, tipo, tem foto da nota]
+const SAMPLE=[['2026-11-05','g','Sal mineral',870,0,1],['2026-11-10','g','Diesel',1340,1,1],['2026-11-16','v','2 novilhas',7800,3,1],['2026-11-20','g','Vermífugo',380,2,1],['2026-11-30','g','Diária do Tião',1600,6,0],
+['2026-12-02','g','10 sacos de sal mineral',900,0,1],['2026-12-04','v','4 bezerros',9600,3,1],['2026-12-08','g','Diesel',1280,1,1],['2026-12-11','g','Vacina do gado',460,2,1],['2026-12-14','g','Conserto da cerca',350,5,0],['2026-12-17','g','15 sacos de ração',1425,0,1],['2026-12-19','v','Leite da quinzena',2150,4,1]
+].map((a,i)=>({id:'s'+i,d:a[0],k:a[1],w:a[2],v:a[3],c:CATS[a[4]],n:!!a[5]}));
+const KEY='fazenda-em-dia-1';
+let E=SAMPLE.slice(),real=false,tab='anotar',mon='',cur=null,undo=null,tt;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,real}))}catch{setTimeout(()=>toast('Não coube na memória. Apague fotos antigas.'),50)}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s?.E)){E=s.E;real=!!s.real}}catch{}};
+
+/* entende a frase: números por extenso, "mil", "cada", gasto ou venda */
+const NUM={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,meia:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
+const toNum=t=>t in NUM?NUM[t]:/^\d{1,3}(\.\d{3})+(,\d+)?$|^\d+(,\d+)?$/.test(t)?+t.replace(/\./g,'').replace(',','.'):/^\d+\.\d{1,2}$/.test(t)?+t:null;
+const MONEY=/^(reais|real|contos?|pila)$/, LINK=/^(deu|por|custou|foi|saiu|ficou|a|paguei|gastei|recebi|total|r\$)$/;
+function parse(raw){
+ const T=raw.trim().replace(/r\$\s*/gi,' r$ ').replace(/(\d)\s*(?=reais|mil\b)/gi,'$1 ').replace(/[,.;!?](?=\s|$)/g,' ').split(/\s+/).filter(Boolean),L=T.map(t=>t.toLowerCase()),S=[];
+ for(let i=0;i<L.length;){
+  if(toNum(L[i])===null&&L[i]!=='mil'){i++;continue}
+  let j=i,tot=0,c=0,mil=false,last=null;
+  while(j<L.length){
+   if(L[j]==='mil'){tot+=(c||1)*1000;c=0;mil=true;last='mil';j++;continue}
+   const n=toNum(L[j]);
+   if(n!==null){if(last==='n')break;c+=n;last='n';j++;continue}
+   if(L[j]==='e'&&j+1<L.length&&toNum(L[j+1])!==null&&(mil||L[j-1]in NUM)){last='e';j++;continue}
+   break}
+  S.push({i,j,n:tot+c,mil});i=j}
+ let m=null,b=0;
+ S.forEach((s,x)=>{const p=(MONEY.test(L[s.j]||'')||L[s.i-1]==='r$'?10:0)+(LINK.test(L[s.i-1]||'')?5:0)+(s.mil?2:0)+(x&&x===S.length-1?1:0);if(p>b){b=p;m=s}});
+ if(!m&&S.length&&S.at(-1).j===L.filter(t=>t!=='ontem'&&t!=='hoje').length&&(S.length>1||/^(paguei|gastei|recebi)$/.test(L[0])))m=S.at(-1);
+ const sell=/\b(vendi|vendemos|vendeu|recebi|venda)\b/.test(L.join(' '));
+ const v0=L.findIndex(t=>/^(comprei|compramos|vendi|vendemos|paguei|gastei|recebi|abasteci|botei|coloquei)$/.test(t));
+ let val=m?m.n:null,each=false;const q=S.find(s=>s!==m);
+ if(m&&q&&L.includes('cada')){val=m.n*q.n;each=true}
+ let W=T.map((t,i)=>i<=v0?'':m&&i>=m.i&&i<m.j?'':t);
+ if(m){if(MONEY.test(L[m.j]||''))W[m.j]='';let p=m.i-1;while(p>v0&&/^(r\$|deu|por|custou|foi|saiu|ficou|a|total|tudo|no|valor|de)$/.test(L[p]))W[p--]=''}
+ let w=W.filter(t=>t&&!/^(cada|tudo|ontem|hoje)$/i.test(t)).join(' ').replace(/^((de|do|da|no|na|com|em|pro|pra|o|a|os|as|e)\s+)+/i,'').replace(/(\s+(de|do|da|no|na|com|em|por|e|que))+$/i,'').trim();
+ if(!w)w=L.includes('abasteci')?'Diesel':'';
+ return{k:sell?'v':'g',w:w&&w[0].toUpperCase()+w.slice(1),v:val,c:guess(raw),d:/\bontem\b/i.test(raw)?back(1):today(),each,q:q?.n,u:m?.n}}
+const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const guess=s=>{s=' '+s.toLowerCase()+' ';for(const[r,i]of[[/ração|racao|\ssal[\s,.]|milho|silagem|farelo|suplemento/,0],[/diesel|gasolina|combust|abasteci|\sóleo/,1],[/vacina|rem[ée]dio|veterin|verm[íi]fugo/,2],[/leite/,4],[/arame|cerca|conserto|pe[çc]a|pneu|mec[âa]nic|solda/,5],[/sal[áa]rio|di[áa]ria|funcion|pe[ãa]o/,6],[/frete|carreto/,7],[/boi|vaca|bezerr|novilh|garrote|gado|touro/,3]])if(r.test(s))return CATS[i];return CATS[8]};
+
+/* telas */
+const months=()=>[...new Set(E.map(e=>e.d.slice(0,7)))].sort();
+const mname=m=>MES[+m.slice(5)-1]+' de '+m.slice(0,4);
+const row=e=>`<li><button data-e="${esc(e.id)}"><span class="day">${+e.d.slice(8)}</span><span><b style="color:var(--ink);font-size:17px">${esc(e.w)}</b>${esc(e.c)}${e.n?', com nota':', sem nota'}</span><strong class="${e.k==='v'?'sell':'buy'}">${e.k==='v'?'+':'−'} ${brl(e.v)}</strong></button></li>`;
+const by=(a,b)=>b.d.localeCompare(a.d)||String(b.id).localeCompare(String(a.id));
+const totals=L=>{const s=k=>L.filter(e=>e.k===k).reduce((t,e)=>t+Math.round(e.v*100),0);const g=s('g'),v=s('v');return{g:g/100,v:v/100,r:(v-g)/100}};
+function draw(){
+ const M=months(),now=today().slice(0,7);
+ if(!M.includes(mon))mon=M.includes(now)?now:M.at(-1)||now;
+ const L=E.filter(e=>e.d.startsWith(mon)).sort(by),t=totals(L),none='<li class="empty">Nada anotado ainda. Toque em Falar pra começar.</li>';
+ document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='t-'+tab);
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('scene').style.display=tab==='anotar'?'':'none';
+ $('last').innerHTML=E.slice().sort((a,b)=>(+b.id||0)-(+a.id||0)||by(a,b)).slice(0,3).map(row).join('')||none;
+ $('note').textContent=real?'Versão de teste. O que você anota fica só neste celular e pode se perder.':'Versão de teste, com dados de exemplo.';
+ $('reset').textContent=real?'Voltar os dados de exemplo':'Apagar os exemplos e testar com os meus';
+ document.querySelector('.mname').textContent=mname(mon);
+ $('prev').disabled=!M.some(x=>x<mon);$('next').disabled=!M.some(x=>x>mon);
+ const mx=Math.max(t.v,t.g,1),C=CATS.map(c=>[c,totals(L.filter(e=>e.c===c)).g]).filter(c=>c[1]).sort((a,b)=>b[1]-a[1]);
+ const bar=(n,v,m,c)=>`<div><p><span>${esc(n)}</span><span>${brl(v)}</span></p><div><i style="width:${v/m*100}%;background:${c}"></i></div></div>`;
+ $('sum').innerHTML=`<div class="left"><i></i><span>${t.r<0?'Faltou':'Sobrou'}</span><b>${brl(Math.abs(t.r))}</b></div><div class="bars">${bar('Vendeu',t.v,mx,'var(--sell)')+bar('Gastou',t.g,mx,'var(--buy)')}</div>`+(C.length?`<h3>Pra onde foi o dinheiro</h3><div class="bars cat" style="margin-top:12px">${C.map(c=>bar(c[0],c[1],C[0][1],'var(--buy)')).join('')}</div>`:'');
+ $('all').innerHTML=L.map(row).join('')||none;
+ const A=L.slice().reverse(),no=A.filter(e=>!e.n).length;
+ $('doc').innerHTML=`<h2>Fechamento de ${mname(mon).toLowerCase()}</h2><dl><dt>Vendeu</dt><dd>${brl(t.v)}</dd><dt>Gastou</dt><dd>${brl(t.g)}</dd><dt>${t.r<0?'Faltou':'Sobrou'}</dt><dd>${brl(Math.abs(t.r))}</dd></dl><table><thead><tr><th>Dia</th><th>O que foi</th><th>Valor</th><th>Nota</th></tr></thead><tbody>${A.map(e=>`<tr><td>${e.d.slice(8)}/${e.d.slice(5,7)}</td><td>${esc(e.w)}</td><td class="${e.k==='v'?'sell':'buy'}">${e.k==='v'?'+':'−'} ${brl(e.v)}</td><td>${e.n?'Sim':'Não'}</td></tr>`).join('')}</tbody></table>`;
+ $('warn').hidden=!no;$('warn').textContent=no===1?'1 anotação está sem nota. Se achar o papel, toque nela em Meu mês e marque “Tenho a nota”.':no+' anotações estão sem nota. Se achar os papéis, toque nelas em Meu mês e marque “Tenho a nota”.';
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(report(A,t));
+}
+const report=(A,t)=>`Fechamento de ${mname(mon).toLowerCase()}\n\nVendeu: ${brl(t.v)}\nGastou: ${brl(t.g)}\n${t.r<0?'Faltou':'Sobrou'}: ${brl(Math.abs(t.r))}\n\n`+A.map(e=>`${e.d.slice(8)}/${e.d.slice(5,7)} ${e.k==='v'?'Venda':'Gasto'}: ${e.w}, ${brl(e.v)} (${e.n?'com':'sem'} nota)`).join('\n')+(real?'':'\n\n(Dados de exemplo)');
+function toast(s,u){clearTimeout(tt);const b=$('toast').lastElementChild;undo=u;$('toast').firstElementChild.textContent=s;b.hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,6000)}
+const go=t=>{tab=t;$('toast').hidden=true;draw();scrollTo(0,0)};
+
+/* conferir e guardar */
+function check(e,title,hint){
+ cur=e;$('okh').textContent=title;$('hint').textContent=hint||'';$('hint').hidden=!hint;
+ $(e.k==='v'?'kv':'kg').checked=true;$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);
+ for(const i of['what','val'])$(i).classList.toggle('miss',!$(i).value);
+ $('del').hidden=!e.id;$('shot').style.display=e.p?'block':'none';if(e.p)$('shot').src=e.p;else $('shot').removeAttribute('src');
+ if(!$('dok').open)$('dok').showModal();$('dok').scrollTop=0}
+const money=s=>{s=s.trim().replace(/[R$\s]/g,'');if(!s)return 0;const n=/^\d+\.\d{1,2}$/.test(s)?+s:+s.replace(/\./g,'').replace(',','.');return n>0?n:0};
+$('f').onsubmit=ev=>{ev.preventDefault();
+ const v=money($('val').value),w=$('what').value.trim();
+ $('val').classList.toggle('miss',!v);$('what').classList.toggle('miss',!w);
+ if(!v||!w){$('hint').hidden=false;$('hint').textContent=!v?'Faltou o valor. Quanto deu?':'Faltou dizer o que foi.';$(!v?'val':'what').focus();return}
+ const old=E.slice(),wasReal=real,e={id:cur.id||String(Date.now()),k:$('kv').checked?'v':'g',w,v,d:$('day').value||today(),c:$('cat').value,n:$('has').checked,p:cur.p};
+ E=E.filter(x=>x.id!==e.id).concat(e);mon=e.d.slice(0,7);save();$('dok').close();draw();
+ toast(cur.id?'Anotação corrigida':'Anotado!',()=>{E=old;real=wasReal;save();draw()})};
+$('del').onclick=()=>{const old=E.slice();E=E.filter(x=>x.id!==cur.id);save();$('dok').close();draw();toast('Apagado',()=>{E=old;save();draw()})};
+function understood(s){const e=parse(s);check(e,'Entendi assim',!e.v?'Faltou o valor. Quanto deu?':e.each?`Fiz a conta: ${e.q} × ${brl(e.u)}.`:'Confere e toque em “Tá certo”.')}
+
+/* falar: usa o reconhecimento de voz do próprio navegador */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,quiet=0,limit=0;
+$('ex').innerHTML=PH.map(p=>`<li>${p}</li>`).join('');
+// O Safari às vezes manda a frase repetida ou acumulada: fica só uma vez.
+const heard=a=>{let o='';for(const t of a){const x=o.toLowerCase(),y=t.toLowerCase();if(!t||x.endsWith(y))continue;o=y.startsWith(x)?t:o+' '+t}
+ const w=o.trim().split(/\s+/),h=w.length/2;return w.length>=6&&w.length%2===0&&w.slice(0,h).join(' ').toLowerCase()===w.slice(h).join(' ').toLowerCase()?w.slice(0,h).join(' '):o.trim()};
+const tell=t=>$('sayhint').textContent=t;
+const hush=()=>{clearTimeout(quiet);clearTimeout(limit);const x=rec;rec=null;$('dsay').classList.remove('on');$('mic').setAttribute('aria-label','Falar de novo');try{x?.abort()}catch{}};
+function listen(){
+ hush();$('txt').value='';
+ if(!/^https?:$/.test(location.protocol)||!window.isSecureContext){tell('O microfone só liga com a página no ar, num endereço https. Aberta como arquivo, dá pra escrever embaixo.');return}
+ if(!SR){tell('Este navegador não ouve. No iPhone, abra no Safari.');return}
+ const x=rec=new SR();let bad='';x.lang='pt-BR';x.interimResults=true;x.continuous=false;x.maxAlternatives=1;
+ const stop=()=>{try{x.stop()}catch{}};
+ x.onstart=()=>{if(rec!==x)return;clearTimeout(quiet);$('dsay').classList.add('on');$('mic').setAttribute('aria-label','Parar');tell('Ouvindo...')};
+ x.onresult=ev=>{if(rec!==x)return;$('txt').value=heard([...ev.results].map(q=>q[0].transcript.trim()));clearTimeout(quiet);quiet=setTimeout(stop,2200)};
+ x.onerror=ev=>{bad=ev.error};
+ x.onend=()=>{if(rec!==x)return;hush();const t=$('txt').value.trim();
+  if(t&&!/not-allowed|service/.test(bad)){$('dsay').close();understood(t);return}
+  tell(bad==='not-allowed'?'O microfone está bloqueado. Libere o microfone pra este site nos ajustes do Safari.':/service|language/.test(bad)?'Ligue a Siri ou o Ditado nos Ajustes do iPhone e tente de novo.':bad==='network'?'Sem internet não consigo ouvir. Dá pra escrever embaixo.':'Não ouvi nada. Toque no microfone e fale de novo.')};
+ limit=setTimeout(stop,30000);tell('Ligando o microfone...');quiet=setTimeout(()=>{if(rec===x)tell('Se aparecer um aviso, toque em Permitir. Se não aparecer nada, toque em Voltar e tente de novo.')},5000);
+ try{x.start()}catch{hush();tell('Não deu pra ligar o microfone. Dá pra escrever embaixo.')}
+}
+$('say').onclick=()=>{$('dsay').showModal();$('mic').focus();listen()};
+$('mic').onclick=()=>rec?rec.stop():listen();
+$('txt').onfocus=()=>{if(rec){hush();tell('')}};
+$('dsay').onclose=hush;
+$('go').onclick=()=>{const t=$('txt').value.trim();if(!t){tell('Fale ou escreva o que foi.');return}hush();$('dsay').close();understood(t)};
+
+/* foto */
+const NOTE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="250" font-family="monospace" font-size="15"><rect width="300" height="250" fill="#fffdf2"/><text x="150" y="32" text-anchor="middle" font-weight="bold" font-size="18">NOTA DE EXEMPLO</text><path d="M20 48H280M20 160H280" stroke="#888" stroke-dasharray="5"/><text x="20" y="78">Arame farpado 500 m</text><text x="20" y="100">3 rolos x 390,00</text><text x="20" y="130">Grampo de cerca</text><text x="20" y="150">2 kg x 24,00</text><text x="20" y="194" font-weight="bold" font-size="20">TOTAL  R$ 1.218,00</text><text x="20" y="226">18/12/2026</text></svg>');
+$('pic').onclick=()=>$('dpic').showModal();
+$('demo').onclick=()=>{$('dpic').close();check({k:'g',w:'3 rolos de arame e grampo',v:1218,d:'2026-12-18',c:CATS[5],p:NOTE},'Li a nota assim','Confere e toque em “Tá certo”.')};
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+ try{const im=await createImageBitmap(f),mk=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k|0);c.height=Math.max(1,im.height*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c},small=mk(700).toDataURL('image/jpeg',.5);
+  $('dpic').close();
+  check({k:'g',w:'',v:null,d:today(),c:CATS[8],p:small},'Foto guardada','Preencha o valor e o que foi. A leitura automática da nota vem depois.')}
+ catch{$('dpic').close();toast('Não deu pra abrir essa foto. Tente outra.')}};
+
+/* toques gerais */
+document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(b)go(b.dataset.t)};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+for(const i of['last','all'])$(i).onclick=ev=>{const b=ev.target.closest('[data-e]'),e=b&&E.find(x=>String(x.id)===b.dataset.e);if(e)check({...e},'Corrigir anotação')};
+$('prev').onclick=()=>{mon=months().filter(x=>x<mon).at(-1);draw()};$('next').onclick=()=>{mon=months().find(x=>x>mon);draw()};
+$('reset').onclick=()=>{const o=[E,real];E=real?SAMPLE.slice():[];real=!real;mon='';save();draw();toast(real?'Pronto, tudo limpo':'Exemplos de volta',()=>{[E,real]=o;save();draw()})};
+$('toast').lastElementChild.onclick=()=>{undo?.();$('toast').hidden=true};
+$('copy').onclick=async()=>{const A=E.filter(e=>e.d.startsWith(mon)).sort(by).reverse();try{await navigator.clipboard.writeText(report(A,totals(A)));toast('Fechamento copiado')}catch{toast('Não deu pra copiar aqui')}};
+$('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+load();draw();
+}
+</script>
+</body>
+</html>
