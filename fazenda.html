@@ -122,7 +122,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #shot{display:none;max-height:170px;max-width:100%;margin:0 auto 12px;border-radius:6px}
 .miss{border-color:var(--buy)}
-#hint{margin:0}.tick{display:flex;align-items:center;gap:12px;min-height:44px}.tick input{width:28px;height:28px;min-height:0;accent-color:var(--green);flex:none}
+#hint,#said{margin:0}#hint{font-weight:700}.tick{display:flex;align-items:center;gap:12px;min-height:44px}.tick input{width:28px;height:28px;min-height:0;accent-color:var(--green);flex:none}
 .file{position:relative;margin-bottom:10px}.file input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--tag);outline-offset:2px}
 .alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 32px));display:flex;gap:12px;align-items:center;background:var(--dark);color:#fff;border-radius:14px;padding:6px 16px;min-height:52px;font-weight:700;z-index:5}
@@ -157,7 +157,8 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
  <h2 id="okh"></h2>
  <img id="shot" alt="Foto da nota">
  <form id="f" novalidate>
-  <p id="hint" class="small" role="status"></p>
+  <p id="said" class="small" hidden></p>
+  <p id="hint" role="status"></p>
   <fieldset class="seg"><label style="--c:#a8391d"><input type="radio" name="k" value="g" id="kg"><span>Gastei</span></label><label style="--c:#22713c"><input type="radio" name="k" value="v" id="kv"><span>Vendi</span></label></fieldset>
   <label>O que foi<input id="what" autocomplete="off"></label>
   <div class="two"><label>Valor (R$)<input id="val" inputmode="decimal" autocomplete="off"></label><label>Dia<input id="day" type="date"></label></div>
@@ -186,36 +187,124 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,real}))}catch{setTimeout(()=>toast('Não coube na memória. Apague fotos antigas.'),50)}};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s?.E)){E=s.E;real=!!s.real}}catch{}};
 
-/* entende a frase: números por extenso, "mil", "cada", gasto ou venda */
+/* entende a frase: acha se foi gasto ou venda, o produto, a quantidade, o valor e o dia */
 const NUM={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,meia:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
-const toNum=t=>t in NUM?NUM[t]:/^\d{1,3}(\.\d{3})+(,\d+)?$|^\d+(,\d+)?$/.test(t)?+t.replace(/\./g,'').replace(',','.'):/^\d+\.\d{1,2}$/.test(t)?+t:null;
-const MONEY=/^(reais|real|contos?|pila)$/, LINK=/^(deu|por|custou|foi|saiu|ficou|a|paguei|gastei|recebi|total|r\$)$/;
+const toNum=t=>Object.hasOwn(NUM,t)?NUM[t]:/^\d{1,3}(\.\d{3})+(,\d+)?$|^\d+(,\d+)?$/.test(t)?+t.replace(/\./g,'').replace(',','.'):/^\d+\.\d{1,2}$/.test(t)?+t:null;
+const MONEY=/^(reais|real|contos?|pilas?)$/, LINK=/^(deu|por|custou|custaram|foi|saiu|ficou|a|em|paguei|gastei|recebi|pagou|valor|preço|r\$)$/, TOTAL=/^(deu|dando|total|tudo|somando|totalizou)$/;
+const UNIT=/^(sacos?|sacas?|rolos?|litros?|quilos?|kg|kgs|toneladas?|arrobas?|caixas?|cabeças?|metros?|unidades?|doses?|fardos?|galões|galão|latas?|frascos?|dúzias?|peças?|pares|par|cargas?|carretas?|viagens|viagem)$/;
+// Cada linha: palavras do assunto e o tipo em CATS
+const LEX=[
+ [/^(sal|ração|rações|milho|soja|silagem|farelo|feno|suplemento|ureia|núcleo|casca)$/,0],
+ [/^(diesel|gasolina|etanol|álcool|óleo|graxa|combustível|arla)$/,1],
+ [/^(vacinas?|remédios?|vermífugos?|carrapaticida|ivermectina|antibióticos?|seringas?|medicamentos?|veterinário|veterinária)$/,2],
+ [/^(leite|queijos?)$/,4],
+ [/^(arames?|cercas?|mourões|mourão|postes?|pregos?|grampos?|peças?|pneus?|baterias?|correntes?|consertos?|manutenção|solda|parafusos?|telhas?|madeira|tábuas?|bombas?|mangueiras?|porteiras?|cochos?|mecânico|trator|tratores)$/,5],
+ [/^(diárias?|salários?|funcionários?|peão|peões)$/,6],
+ [/^(fretes?|carretos?)$/,7],
+ [/^(bois?|vacas?|bezerr[oa]s?|novilh[oa]s?|garrotes?|touros?|gado|boiada|cavalos?|éguas?|potros?|porc[oa]s?|leitões|leitão|carneiros?|ovelhas?|cabritos?|galinhas?|frangos?)$/,3],
+ [/^(adubo|calcário|sementes?|veneno|herbicida|defensivos?|capim|mudas?|carne|ovos|mel|café|feijão|luz|energia|água|internet|aluguel|arrendamento|impostos?|ferramentas?)$/,8]];
+const lex=t=>{const f=LEX.find(l=>l[0].test(t||''));return f?f[1]:-1};
+const ADJ=/^(mineral|branc[oa]s?|pret[oa]s?|gord[oa]s?|magr[oa]s?|nelores?|angus|senepol|farpado|liso|moído|s10|s500|comum|leiteir[oa]s?|holandes[ao]s?|jersey|girolando|parid[oa]s?|solteir[oa]s?|desmamad[oa]s?|cruzad[oa]s?|nov[oa]s?|usad[oa]s?|velh[oa]s?|prenhas?|grande|pequen[oa]s?|queimado|proteinado)$/;
+const OF=/^(engorda|corte|leite|cria|recria|curral|soja|milho|algodão|aftosa|brucelose|raiva|cerca|trator|peão|gado|motor|freio|caminhão|carreta|capim|braquiária|mandioca|arroz|trigo)$/;
+const FREE=/^(consertos?|manutenção|peças?|diárias?|salários?|fretes?|carretos?|vacinas?|remédios?|bombas?|pneus?|conta|aluguel|óleo)$/;
+const STOP=/^(o|a|os|as|e|de|do|da|dos|das|no|na|nos|nas|em|com|por|pra|pro|pros|pras|para|que|um|uma|uns|umas|eu|ele|ela|nós|gente|me|meu|minha|meus|minhas|seu|aqui|ali|lá|hoje|ontem|anteontem|agora|já|né|então|aí|tipo|assim|cara|rapaz|homem|moço|vizinho|amigo|fulano|negócio|coisa|acabei|fechei|fechou|fechamos|fiz|foi|deu|dando|ficou|saiu|custou|total|tudo|cada|valor|preço|mais|só|dia|mês|semana|pouco|certo|beleza|olha|viu|bom|tá|está|estou|tô|mandei|peguei|vez|pago|dinheiro|pix|vista|reais|real|r\$|ano|passado|passada)$/;
+const ACT={test:t=>SELL.test(t)||SELLW.test(t)||BUY.test(t)||BUYW.test(t)||/^(comprou|compraram|pagou|pagaram)$/.test(t)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+
+// Palavras de venda e de gasto. As fortes decidem sozinhas; as fracas só valem se não houver nenhuma forte.
+const SELL=/^(re)?vend(er|i|eu|emos|endo|ido|ida|idos|idas|eram|o|ia|iam|erei|a|as)$|^receb(i|er|eu|emos|endo|ido|eram)$|^fatur(ei|ar|amos|ou|ando)$|^lucr(ei|ar|amos|ou)$|^ganh(ei|ar|amos|ando)$|^leilo(ei|ar|amos|ou)$|^arremat(ou|aram)$|^despach(ei|ar|amos)$/;
+const SELLW=/^fech(ei|ar|amos|ou|ado|ada|ados|adas|ando)$|^negoci(ei|ar|amos|ou|ado|ando)$|^entreg(uei|ar|amos|ue)$|^embar(quei|camos|car)$|^repass(ei|ar|amos)$|^combin(ei|amos)$|^desfiz$|^entrou$|^caiu$|^frigorífico$|^abate$/;
+const BUY=/^compr(ei|ar|amos|ando|ado|ada|ados|adas|a|as|o|ava|arei)$|^pag(uei|ar|amos|ando|o|uemos|arei|amento)$|^gast(ei|ar|amos|ando|o|os|ou)$|^abastec(i|er|emos|eu|endo)$|^adquir(i|ir|imos)$|^invest(i|ir|imos)$|^desembols(ei|ar|amos)$|^torr(ei|ar|amos)$|^contrat(ei|ar|amos)$|^quit(ei|ar|amos)$|^encomend(ei|ar|amos)$|^consert(ei|ar|amos)$|^arremat(ei|amos|ar)$|^financi(ei|ar|amos)$|^parcel(ei|ar|amos)$|^cobr(ou|aram)$|^despesas?$|^boletos?$|^parcelas?$|^dívidas?$|^prejuízo$/;
+const BUYW=/^(peguei|pegamos|pegar|busquei|buscamos|buscar|trouxe|trouxemos|pedi|pedimos|arrumei|arrumamos|arrumar|troquei|trocamos|trocar|acertei|acertamos|botei|coloquei|pus|enchi|completei|custou|custaram|transferi|depositei|dei|aluguei|arrendei|vacinei|apliquei|instalei|reformei|precisei|chamei)$/;
+function side(L){ // 'v' venda, 'g' gasto; fraco: 'V' e 'G'; null quando não dá para saber
+ const P=L.join(' '),our=/\b(me|mim|meus?|minhas?|nossos?|nossas?)(?= |$)/.test(P);
+ const ph=[[/passei (ele |ela |eles |elas |tudo )?(pra frente|adiante)|bati o martelo|fiz (um |o )?negócio|(caiu|entrou|chegou) (um |o )?(pix|dinheiro)|(caiu|entrou) na (minha )?conta|me (deu|deram|passou|passaram|pagou|pagaram|mandou|mandaram|transferiu|depositou|acertou) (?!a conta|o boleto)/,'v'],
+  [/mandei (arrumar|consertar|fazer|trocar|soldar|buscar|comprar|reformar)|(fiz|mandei|passei) (um |o )?pix|passei (no |o )?cartão|saiu do (meu )?bolso|tive que (pagar|comprar|arrumar|trocar)|me (vendeu|venderam|cobrou|cobraram|custou)|fiado/,'g']]
+  .map(([r,k])=>{const m=P.match(r);return m?[P.slice(0,m.index).split(' ').length-1,k]:null}).filter(Boolean);
+ let weak=null;
+ for(let i=0;i<L.length;i++){
+  const t=L[i],p=L[i-1]||'',pp=L[i-2]||'',h=ph.find(x=>x[0]===i);
+  if(p==='não'||pp==='não'&&/^(me|eu|a|se)$/.test(p))continue;
+  if(h)return h[1];
+  if(/^vend(eu|eram)$/.test(t)&&/^(me|nos)$/.test(p))return'g';
+  if(/^vendas?$/.test(t)&&/^(na|da)$/.test(p)&&!/^(dinheiro|valor)$/.test(pp))continue;
+  if(/^(comprou|compraram|levou|levaram)$/.test(t)){if(/gente$/.test(p))return'g';if(our)return'v';weak??='V';continue}
+  if(/^(pagou|pagaram)$/.test(t)){if(/gente$/.test(p))return'g';weak??='V';continue}
+  if(SELL.test(t))return'v';
+  if(BUY.test(t))return'g';
+  if(!weak)weak=SELLW.test(t)?'V':BUYW.test(t)?'G':null}
+ return weak}
+
+function when(L){
+ const P=L.join(' ');let m;
+ if(L.includes('anteontem')||/antes de ontem/.test(P))return back(2);
+ if(L.includes('ontem'))return back(1);
+ const i=L.indexOf('dia'),n=i>=0?toNum(L[i+1]||''):null;
+ if(n>=1&&n<=31&&n%1===0){const d=new Date();for(let k=0;k<62;k++){if(d.getDate()===n)return iso(d);d.setDate(d.getDate()-1)}}
+ if(m=P.match(/(?:^| )(domingo|segunda|terça|quarta|quinta|sexta|sábado)/)){const w=['domingo','segunda','terça','quarta','quinta','sexta','sábado'].indexOf(m[1]);return back((new Date().getDay()-w+7)%7)}
+ return today()}
+
 function parse(raw){
- const T=raw.trim().replace(/r\$\s*/gi,' r$ ').replace(/(\d)\s*(?=reais|mil\b)/gi,'$1 ').replace(/[,.;!?](?=\s|$)/g,' ').split(/\s+/).filter(Boolean),L=T.map(t=>t.toLowerCase()),S=[];
+ const T=raw.trim().replace(/meia dúzia( de)?/gi,'6').replace(/uma dúzia( de)?/gi,'12').replace(/r\$\s*/gi,' r$ ').replace(/(\d)\s*(?=(?:reais|mil|kg|litros?)\b)/gi,'$1 ').replace(/[,.;:!?](?=\s|$)/g,' ').replace(/\b(terça|segunda|quarta|quinta|sexta)-feira/gi,'$1').split(/\s+/).filter(Boolean),L=T.map(t=>t.toLowerCase()),P=L.join(' ');
+ // 1. números
+ const S=[];
  for(let i=0;i<L.length;){
   if(toNum(L[i])===null&&L[i]!=='mil'){i++;continue}
-  let j=i,tot=0,c=0,mil=false,last=null;
+  let j=i,tot=0,c=0,mil=false,last='';
   while(j<L.length){
    if(L[j]==='mil'){tot+=(c||1)*1000;c=0;mil=true;last='mil';j++;continue}
    const n=toNum(L[j]);
    if(n!==null){if(last==='n')break;c+=n;last='n';j++;continue}
-   if(L[j]==='e'&&j+1<L.length&&toNum(L[j+1])!==null&&(mil||L[j-1]in NUM)){last='e';j++;continue}
+   if(L[j]==='e'&&j+1<L.length&&toNum(L[j+1])!==null&&(mil||Object.hasOwn(NUM,L[j-1]))){last='e';j++;continue}
    break}
-  S.push({i,j,n:tot+c,mil});i=j}
- let m=null,b=0;
- S.forEach((s,x)=>{const p=(MONEY.test(L[s.j]||'')||L[s.i-1]==='r$'?10:0)+(LINK.test(L[s.i-1]||'')?5:0)+(s.mil?2:0)+(x&&x===S.length-1?1:0);if(p>b){b=p;m=s}});
- if(!m&&S.length&&S.at(-1).j===L.filter(t=>t!=='ontem'&&t!=='hoje').length&&(S.length>1||/^(paguei|gastei|recebi)$/.test(L[0])))m=S.at(-1);
- const sell=/\b(vendi|vendemos|vendeu|recebi|venda)\b/.test(L.join(' '));
- const v0=L.findIndex(t=>/^(comprei|compramos|vendi|vendemos|paguei|gastei|recebi|abasteci|botei|coloquei)$/.test(t));
- let val=m?m.n:null,each=false;const q=S.find(s=>s!==m);
- if(m&&q&&L.includes('cada')){val=m.n*q.n;each=true}
- let W=T.map((t,i)=>i<=v0?'':m&&i>=m.i&&i<m.j?'':t);
- if(m){if(MONEY.test(L[m.j]||''))W[m.j]='';let p=m.i-1;while(p>v0&&/^(r\$|deu|por|custou|foi|saiu|ficou|a|total|tudo|no|valor|de)$/.test(L[p]))W[p--]=''}
- let w=W.filter(t=>t&&!/^(cada|tudo|ontem|hoje)$/i.test(t)).join(' ').replace(/^((de|do|da|no|na|com|em|pro|pra|o|a|os|as|e)\s+)+/i,'').replace(/(\s+(de|do|da|no|na|com|em|por|e|que))+$/i,'').trim();
- if(!w)w=L.includes('abasteci')?'Diesel':'';
- return{k:sell?'v':'g',w:w&&w[0].toUpperCase()+w.slice(1),v:val,c:guess(raw),d:/\bontem\b/i.test(raw)?back(1):today(),each,q:q?.n,u:m?.n}}
-const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const guess=s=>{s=' '+s.toLowerCase()+' ';for(const[r,i]of[[/ração|racao|\ssal[\s,.]|milho|silagem|farelo|suplemento/,0],[/diesel|gasolina|combust|abasteci|\sóleo/,1],[/vacina|rem[ée]dio|veterin|verm[íi]fugo/,2],[/leite/,4],[/arame|cerca|conserto|pe[çc]a|pneu|mec[âa]nic|solda/,5],[/sal[áa]rio|di[áa]ria|funcion|pe[ãa]o/,6],[/frete|carreto/,7],[/boi|vaca|bezerr|novilh|garrote|gado|touro/,3]])if(r.test(s))return CATS[i];return CATS[8]};
+  const s={i,j,n:tot+c,mil,one:j-i===1&&/^uma?$/.test(L[i])},nx=L[j]||'';
+  s.day=L[i-1]==='dia';
+  s.qty=!s.day&&!MONEY.test(nx)&&L[i-1]!=='r$'&&(UNIT.test(nx)||lex(nx)>=0||(ADJ.test(nx)&&lex(L[j+1])>=0)||(nx==='de'&&!mil&&s.n<1000&&lex(L[j+1])>=0&&S.some(x=>x.qty)));
+  S.push(s);i=j}
+ // 2. valor
+ const N=S.filter(s=>!s.day&&!s.qty&&!s.one),prev=s=>{let p=s.i-1;while(/^(r\$|de|em|no|tudo|total|foi|uns|umas|o)$/.test(L[p]||'')&&!TOTAL.test(L[p]))p--;return L[p]||''};
+ let m=N.filter(s=>TOTAL.test(prev(s))).at(-1),sum=!!m;
+ if(!m){let b=-1;for(const s of N){const p=(MONEY.test(L[s.j]||'')||L[s.i-1]==='r$'?10:0)+(LINK.test(L[s.i-1]||'')||LINK.test(prev(s))?5:0)+(s.mil?3:0)+(s.j===L.length?1:0);if(p>b){b=p;m=s}}
+  // número solto, sem nada indicando dinheiro ("comprei 3 cadeiras"), não é valor
+  if(m&&b<=0&&!(N.length===1&&STOP.test(L[m.j]||'o')))m=null}
+ let val=m?m.n:null,q=S.find(s=>s.qty)||N.find(s=>s!==m&&s.n<1000&&L[s.j]&&!STOP.test(L[s.j])),calc='',ask='';
+ // 3. preço por unidade
+ if(m){const af=L.slice(m.j,m.j+5).join(' ').replace(/^(reais|real|contos?)\s*/,''),each=/^(em |pra )?cada\b|^(por|a) (cabeça|unidade)/.test(af)||(!sum&&/\bcada\b/.test(P)),per=af.match(/^(?:o|a|por|no|na) (saco|saca|rolo|litro|quilo|kg|tonelada|arroba|caixa|metro|dose|fardo|lata)\b/)?.[1];
+  const ea=!sum&&!each&&!per&&q&&q.n>1&&/^a( r\$)?$/.test(L.slice(Math.max(0,L[m.i-1]==='r$'?m.i-2:m.i-1),m.i).join(' '));
+  if(ea){val=q.n*m.n;calc=`${q.n.toLocaleString('pt-BR')} × ${brl(m.n)}. Se ${brl(m.n)} foi o total, corrija`}
+  else if(each||per){const u=L[q?.j]||'';
+   if(q&&(each||u.slice(0,4)===per.slice(0,4))){val=q.n*m.n;calc=`${q.n.toLocaleString('pt-BR')} × ${brl(m.n)}`}
+   else{val=null;ask=per?`Você falou o preço por ${per}. Quanto deu no total?`:'Você falou o preço de cada um. Quanto deu no total?'}}}
+ // 4. produto: procura a palavra conhecida e pega só o pedaço em volta dela
+ const used=i=>m&&i>=m.i&&i<m.j, C=[];
+ for(let i=0;i<L.length;i++){
+  const c=lex(L[i]);if(c<0||used(i))continue;
+  if(UNIT.test(L[i])&&L[i+1]==='de'&&lex(L[i+2])>=0)continue;
+  if(C.length&&i<C.at(-1).b)continue;
+  let a=i,b=i+1,n=null;
+  if(ADJ.test(L[a-1]||''))a--;
+  if(L[a-1]==='de'&&UNIT.test(L[a-2]||''))a-=2;else if(L[a-1]==='de'&&S.some(s=>s.j===a-1&&s.qty))a--;
+  const s=S.find(s=>s.j===a&&s!==m&&!s.day);if(s){a=s.i;n=s}
+  for(;;){
+   if(ADJ.test(L[b]||'')){b++;continue}
+   if(/^(de|do|da|dos|das|com)$/.test(L[b]||'')&&L[b+1]&&!used(b+1)&&(OF.test(L[b+1])||FREE.test(L[i])&&!STOP.test(L[b+1])&&toNum(L[b+1])===null)){b+=2;continue}
+   break}
+  C.push({a,b,c,n,p:(n?5:0)-(/^(pro|pra|pros|pras|para|do|da|dos|das|com|no|na)$/.test(L[a-1]||'')?3:0)-C.length*.1-(/^(pra|para)$/.test(L[a-2]||'')&&ACT.test(L[a-1]||'')?6:0)})}
+ const show=c=>c.n?[c.n.n.toLocaleString('pt-BR'),...T.slice(c.n.j,c.b)].join(' '):T.slice(c.a,c.b).join(' ');
+ let w='',cat=8;
+ if(C.length){let k=C.indexOf(C.slice().sort((x,y)=>y.p-x.p)[0]);while(k&&L[C[k].a-1]==='e'&&C[k-1].b===C[k].a-1)k--;
+  w=show(C[k]);cat=C[k].c;for(let x=k;C[x+1]&&(C[x+1].a===C[x].b||L[C[x].b]==='e'&&C[x+1].a===C[x].b+1);x++)w+=(L[C[x].b]==='e'?' e ':', ')+show(C[x+1])}
+ else if(q&&!q.one&&L[q.j]&&!STOP.test(L[q.j])){let b=q.j+1;if(L[b]==='de'&&L[b+1]&&!STOP.test(L[b+1]))b+=2;w=q.n.toLocaleString('pt-BR')+' '+T.slice(q.j,b).join(' ')}
+ else{ // produto que ele não conhece: as poucas palavras que sobram depois do verbo
+  const v=L.findIndex(t=>ACT.test(t)),R=T.map((t,i)=>i<=v||used(i)||ACT.test(L[i])||MONEY.test(L[i])||L[i]==='r$'||S.some(s=>s.day&&i>=s.i&&i<s.j)?null:t),o=[];
+  let run=[];for(let i=0;i<=R.length;i++){const t=R[i];if(t!=null&&(!STOP.test(L[i])||run.length&&/^(de|do|da)$/.test(L[i])))run.push(t);else{while(/^(de|do|da)$/i.test(run.at(-1)||''))run.pop();if(run.length)o.push(run);run=[]}}
+  if(o.length&&o[0].length<=4)w=o[0].join(' ')}
+ if(/(^| )abastec/.test(P)&&cat===8){cat=1;w=w||'Combustível'}
+ if(w)w=w[0].toUpperCase()+w.slice(1);
+ let k=side(L);const inp=[1,2,5,6].includes(cat)||/(^|\s)(sal|raç|farelo|suplemento|ureia|núcleo|adubo|calcário|veneno|luz|energia|água|internet|aluguel|imposto)/i.test(w); // coisa que se compra
+ if(k==='V'||!k)k=inp?'g':k&&'v';else if(k==='G')k='g';
+ return{k,w,v:val>0?Math.round(val*100)/100:null,c:CATS[cat],d:when(L),calc,ask,raw:raw.trim()}}
 
 /* telas */
 const months=()=>[...new Set(E.map(e=>e.d.slice(0,7)))].sort();
@@ -251,7 +340,7 @@ const go=t=>{tab=t;$('toast').hidden=true;draw();scrollTo(0,0)};
 /* conferir e guardar */
 function check(e,title,hint){
  cur=e;$('okh').textContent=title;$('hint').textContent=hint||'';$('hint').hidden=!hint;
- $(e.k==='v'?'kv':'kg').checked=true;$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);
+ $('kv').checked=e.k==='v';$('kg').checked=e.k==='g';$('said').hidden=!e.raw;$('said').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);
  for(const i of['what','val'])$(i).classList.toggle('miss',!$(i).value);
  $('del').hidden=!e.id;$('shot').style.display=e.p?'block':'none';if(e.p)$('shot').src=e.p;else $('shot').removeAttribute('src');
  if(!$('dok').open)$('dok').showModal();$('dok').scrollTop=0}
@@ -259,12 +348,18 @@ const money=s=>{s=s.trim().replace(/[R$\s]/g,'');if(!s)return 0;const n=/^\d+\.\
 $('f').onsubmit=ev=>{ev.preventDefault();
  const v=money($('val').value),w=$('what').value.trim();
  $('val').classList.toggle('miss',!v);$('what').classList.toggle('miss',!w);
+ if(!$('kv').checked&&!$('kg').checked){$('hint').hidden=false;$('hint').textContent='Foi gasto ou venda? Toque em um dos dois.';$('dok').scrollTop=0;return}
  if(!v||!w){$('hint').hidden=false;$('hint').textContent=!v?'Faltou o valor. Quanto deu?':'Faltou dizer o que foi.';$(!v?'val':'what').focus();return}
  const old=E.slice(),wasReal=real,e={id:cur.id||String(Date.now()),k:$('kv').checked?'v':'g',w,v,d:$('day').value||today(),c:$('cat').value,n:$('has').checked,p:cur.p};
  E=E.filter(x=>x.id!==e.id).concat(e);mon=e.d.slice(0,7);save();$('dok').close();draw();
  toast(cur.id?'Anotação corrigida':'Anotado!',()=>{E=old;real=wasReal;save();draw()})};
 $('del').onclick=()=>{const old=E.slice();E=E.filter(x=>x.id!==cur.id);save();$('dok').close();draw();toast('Apagado',()=>{E=old;save();draw()})};
-function understood(s){const e=parse(s);check(e,'Entendi assim',!e.v?'Faltou o valor. Quanto deu?':e.each?`Fiz a conta: ${e.q} × ${brl(e.u)}.`:'Confere e toque em “Tá certo”.')}
+function understood(s){const e=parse(s),L=[];
+ if(!e.k)L.push('Foi gasto ou venda? Toque em um dos dois.');
+ if(!e.w)L.push('Não peguei o que foi. Escreva embaixo.');
+ if(!e.v)L.push(e.ask||'Faltou o valor. Quanto deu?');
+ if(e.calc)L.push('Fiz a conta: '+e.calc+'.');
+ check(e,'Entendi assim',L.join(' ')||'Confere e toque em “Tá certo”.')}
 
 /* falar: usa o reconhecimento de voz do próprio navegador */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -303,7 +398,7 @@ $('demo').onclick=()=>{$('dpic').close();check({k:'g',w:'3 rolos de arame e gram
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
  try{const im=await createImageBitmap(f),mk=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k|0);c.height=Math.max(1,im.height*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c},small=mk(700).toDataURL('image/jpeg',.5);
   $('dpic').close();
-  check({k:'g',w:'',v:null,d:today(),c:CATS[8],p:small},'Foto guardada','Preencha o valor e o que foi. A leitura automática da nota vem depois.')}
+  check({k:null,w:'',v:null,d:today(),c:CATS[8],p:small},'Foto guardada','Diga se foi gasto ou venda, o que foi e quanto deu. A leitura automática da nota vem depois.')}
  catch{$('dpic').close();toast('Não deu pra abrir essa foto. Tente outra.')}};
 
 /* toques gerais */
