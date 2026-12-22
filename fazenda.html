@@ -9,6 +9,14 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 240%22 width=%22200%22 height=%22240%22%3E%3Cg transform=%22translate%280 0%29 scale%281%29%22%3E%3Cpath fill=%22%23ffd21f%22 fill-rule=%22evenodd%22 d=%22M72 6H128Q137 6 142 13L191 76Q196 83 196 92V214Q196 234 176 234H24Q4 234 4 214V92Q4 83 9 76L58 13Q63 6 72 6ZM100 22A14 14 0 1 0 100 50A14 14 0 1 0 100 22Z%22/%3E%3Cg transform=%22translate%28100 146%29%22%3E%3Cpath fill=%22%231d5a33%22 d=%22M0 -42C9 -43 17 -43 23 -41C39 -47 46 -62 43 -83C62 -64 61 -40 43 -25C61 -31 82 -20 87 6C68 13 49 8 39 -5C39 17 33 36 28 52C27 68 15 76 0 76Z M0 -42C-9 -43 -17 -43 -23 -41C-39 -47 -46 -62 -43 -83C-62 -64 -61 -40 -43 -25C-61 -31 -82 -20 -87 6C-68 13 -49 8 -39 -5C-39 17 -33 36 -28 52C-27 68 -15 76 0 76Z%22/%3E%3Cpath d=%22M-20 13L-5 30L22 -11%22 fill=%22none%22 stroke=%22%23ffd21f%22 stroke-width=%2213.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="192x192" href="fazenda-icones/192.png">
 <link rel="apple-touch-icon" href="fazenda-icones/180.png">
+<meta name="theme-color" content="#1d5a33">
+<script>
+// No iPhone o ícone precisa abrir pelo Safari (é lá que o microfone funciona), então a ficha de app fica só nos outros.
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),ANDROID=/Android/.test(navigator.userAgent),APP=/FazendaEmDiaApp/.test(navigator.userAgent)&&!!window.FazendaApp,FULL=APP||navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+let bip=null;
+if(!IOS){const l=document.createElement("link");l.rel="manifest";l.href="fazenda.webmanifest";document.head.append(l)}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e});
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#4b8f3c,#0b1a10);--paper:light-dark(#f3f8ec,#12241a);--card:light-dark(#fff,#1c3325);--ink:light-dark(#1b2e1f,#eef6e6);--soft:light-dark(#53665a,#a9bfae);--line:light-dark(#d5e2cb,#2f4b39);--green:light-dark(#1d5a33,#2c7a47);--sell:light-dark(#22713c,#7fd495);--buy:light-dark(#a8391d,#ff9d80);--tag:#ffd21f;--dark:#1b2e1f}
@@ -48,7 +56,7 @@ h3{font-size:19px;font-weight:800;margin:0}
 .empty{padding:22px 0;color:var(--soft)}
 .top h1{font-size:clamp(19px,6vw,26px)}.top{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:center}
 .ico{background:var(--card);display:grid;place-content:center;padding:0}.ico svg{width:24px;height:24px}
-#ban2{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}#ban2 p{margin:0 0 10px}#ban2 button{background:var(--tag);color:var(--dark);font-weight:800;padding:10px 16px;width:100%}#ban2 button.plain{background:none;color:var(--soft);padding:10px 0 0;min-height:44px}
+#ban2,#inst{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}#inst{margin:22px 0 0}#ban2 p,#inst p{margin:0 0 10px}#dinst ol{margin:0 0 18px;padding-left:26px}#dinst li{margin-bottom:12px;padding-left:4px}#dinst li::marker{font-weight:800}#dinst svg{width:22px;height:22px;vertical-align:-5px}#ban2 button,#inst button{background:var(--tag);color:var(--dark);font-weight:800;padding:10px 16px;width:100%}#ban2 button.plain,#inst button.plain{background:none;color:var(--soft);padding:10px 0 0;min-height:44px}
 #now{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--card);padding:12px 16px;font-weight:700;margin:14px 0 0;text-align:left}#now span{white-space:pre-line;line-height:1.3}#now b{font-weight:800;font-size:20px;white-space:nowrap}
 </style>
 <svg class="scene" id="scene" viewBox="0 0 480 168" role="img" aria-label="Porteira com a placa Fazenda em Dia e um boi de brinco amarelo">
@@ -72,6 +80,7 @@ h3{font-size:19px;font-weight:800;margin:0}
  </div>
  <h3>Últimas anotações</h3>
  <ul class="list" id="last"></ul>
+ <div id="inst" hidden><p><b>Ponha na tela do celular.</b> Abre com um toque, igual aos outros apps.</p><button id="instgo">Pôr na tela</button><button id="instno" class="plain">Já pus</button></div>
 </main>
 
 <style>
@@ -209,6 +218,12 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
  <button class="plain" id="edel" hidden style="color:var(--buy)">Apagar</button><button class="plain" data-x>Voltar</button>
 </dialog>
 
+<dialog id="dinst" aria-labelledby="h9s">
+ <h2 id="h9s" tabindex="-1" autofocus style="outline:0;box-shadow:none">Pôr na tela do celular</h2>
+ <div id="steps"></div>
+ <button class="big" data-x>Entendi</button>
+</dialog>
+
 <dialog id="dcfg" aria-labelledby="h5s">
  <h2 id="h5s" tabindex="-1" autofocus style="outline:0;box-shadow:none">Ajustes</h2>
  <label style="margin-bottom:18px">Nome da fazenda (sai no PDF)<input id="nome" maxlength="60" autocomplete="off"></label>
@@ -216,7 +231,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
  <p id="where" style="margin:0 0 12px"></p>
  <button class="big alt" id="bak" style="margin-bottom:10px">Guardar uma cópia</button>
  <div class="file big btn alt" id="bring">Trazer uma cópia de volta<input type="file" id="back" accept=".json,application/json" aria-label="Trazer uma cópia de volta"></div>
- <button class="plain" id="priv">Privacidade</button><button class="plain" id="reset"></button><button class="plain" data-x>Voltar</button>
+ <button class="plain" id="inst2" hidden>Pôr na tela do celular</button><button class="plain" id="priv">Privacidade</button><button class="plain" id="reset"></button><button class="plain" data-x>Voltar</button>
 </dialog>
 <dialog id="dconta" aria-labelledby="h6s">
  <h2 id="h6s" tabindex="-1" autofocus style="outline:0;box-shadow:none"></h2>
@@ -517,18 +532,22 @@ function understood(s){const e=parse(s),L=[],X=events(e);queue=[];if(X.length){i
  check(e,'Entendi assim',L.join(' ')||'Confere e toque em “Tá certo”.')}
 
 /* falar: usa o reconhecimento de voz do próprio navegador */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+class AppVoz{start(){AppVoz.cur=this;this.id=AppVoz.n=(AppVoz.n||0)+1;FazendaApp.ouvir(this.id)}stop(){FazendaApp.parar()}abort(){if(AppVoz.cur===this){AppVoz.cur=null;FazendaApp.cancelar()}}}
+window.__voz=(id,t,d)=>{const x=AppVoz.cur;if(!x||x.id!==id)return;if(t==='inicio')x.onstart?.();else if(t==='texto')x.onresult?.({results:[[{transcript:d}]]});else if(t==='erro')x.onerror?.({error:d});else if(t==='fim'){AppVoz.cur=null;x.onend?.()}};
+window.__voltar=()=>{const d=[...document.querySelectorAll('dialog[open]')].at(-1);if(d){d.close();return true}if(tab!=='anotar'){go('anotar');return true}return false};
+const SR=APP?AppVoz:window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,quiet=0,limit=0;
 $('ex').innerHTML=PH.map(p=>`<li>${p}</li>`).join('');
 // O Safari às vezes manda a frase repetida ou acumulada: fica só uma vez.
 const heard=a=>{let o='';for(const t of a){const x=o.toLowerCase(),y=t.toLowerCase();if(!t||x.endsWith(y))continue;o=y.startsWith(x)?t:o+' '+t}
  const w=o.trim().split(/\s+/),h=w.length/2;return w.length>=6&&w.length%2===0&&w.slice(0,h).join(' ').toLowerCase()===w.slice(h).join(' ').toLowerCase()?w.slice(0,h).join(' '):o.trim()};
+const NOEAR='Aberto assim, o iPhone não liga o microfone. Abra este endereço no Safari, ou apague o ícone e ponha de novo com “Abrir como App da Web” desligado. Aqui dá pra escrever embaixo.',WEBAPP=IOS&&FULL;
 const tell=t=>$('sayhint').textContent=t;
 const hush=()=>{clearTimeout(quiet);clearTimeout(limit);const x=rec;rec=null;$('dsay').classList.remove('on');$('mic').setAttribute('aria-label','Falar de novo');try{x?.abort()}catch{}};
 function listen(){
  hush();$('txt').value='';
  if(!/^https?:$/.test(location.protocol)||!window.isSecureContext){tell('O microfone só liga com a página no ar, num endereço https. Aberta como arquivo, dá pra escrever embaixo.');return}
- if(!SR){tell('Este navegador não ouve. No iPhone, abra no Safari.');return}
+ if(!SR){tell(WEBAPP?NOEAR:'Este navegador não ouve. No iPhone, abra no Safari.');return}
  const x=rec=new SR();let bad='';x.lang='pt-BR';x.interimResults=true;x.continuous=false;x.maxAlternatives=1;
  const stop=()=>{try{x.stop()}catch{}};
  x.onstart=()=>{if(rec!==x)return;clearTimeout(quiet);$('dsay').classList.add('on');$('mic').setAttribute('aria-label','Parar');tell('Ouvindo...')};
@@ -536,8 +555,8 @@ function listen(){
  x.onerror=ev=>{bad=ev.error};
  x.onend=()=>{if(rec!==x)return;hush();const t=$('txt').value.trim();
   if(t&&!/not-allowed|service/.test(bad)){$('dsay').close();understood(t);return}
-  tell(bad==='not-allowed'?'O microfone está bloqueado. Libere o microfone pra este site nos ajustes do Safari.':/service|language/.test(bad)?'Ligue a Siri ou o Ditado nos Ajustes do iPhone e tente de novo.':bad==='network'?'Sem internet não consigo ouvir. Dá pra escrever embaixo.':'Não ouvi nada. Toque no microfone e fale de novo.')};
- limit=setTimeout(stop,30000);tell('Ligando o microfone...');quiet=setTimeout(()=>{if(rec===x)tell('Se aparecer um aviso, toque em Permitir. Se não aparecer nada, toque em Voltar e tente de novo.')},5000);
+  tell(bad==='not-allowed'?APP?'O microfone está bloqueado. Nos Ajustes do celular, abra Apps, Fazenda em Dia, Permissões e libere o microfone.':IOS?'O microfone está bloqueado. Libere o microfone pra este site nos ajustes do Safari.':'O microfone está bloqueado. Libere o microfone pra este site nos ajustes do navegador.':/service|language/.test(bad)?WEBAPP?NOEAR:IOS?'Ligue a Siri ou o Ditado nos Ajustes do iPhone e tente de novo.':'Não achei o reconhecimento de voz do Google neste celular. Dá pra escrever embaixo.':bad==='network'?'Sem internet não consigo ouvir. Dá pra escrever embaixo.':'Não ouvi nada. Toque no microfone e fale de novo.')};
+ limit=setTimeout(stop,30000);tell('Ligando o microfone...');quiet=setTimeout(()=>{if(rec===x)tell(WEBAPP?NOEAR:'Se aparecer um aviso, toque em Permitir. Se não aparecer nada, toque em Voltar e tente de novo.')},5000);
  try{x.start()}catch{hush();tell('Não deu pra ligar o microfone. Dá pra escrever embaixo.')}
 }
 $('say').onclick=()=>{$('dsay').showModal();$('mic').focus();listen()};
@@ -545,6 +564,18 @@ $('mic').onclick=()=>rec?rec.stop():listen();
 $('txt').onfocus=()=>{if(rec){hush();tell('')}};
 $('dsay').onclose=hush;
 $('go').onclick=()=>{const t=$('txt').value.trim();if(!t){tell('Fale ou escreva o que foi.');return}hush();$('dsay').close();understood(t)};
+
+/* pôr na tela do celular */
+const INST='fazenda-em-dia-icone',instOff=()=>{try{localStorage.setItem(INST,'1')}catch{}$('inst').hidden=true};
+{let off=false;try{off=!!localStorage.getItem(INST)}catch{}const can=(IOS||ANDROID)&&!FULL&&location.protocol!=='file:';$('inst').hidden=!can||off;$('inst2').hidden=!can}
+const safari=/Safari\//.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA|Instagram|FBA[NV]/.test(navigator.userAgent);
+$('instgo').onclick=$('inst2').onclick=async()=>{if($('dcfg').open)$('dcfg').close();
+ if(bip){const p=bip;bip=null;p.prompt();if((await p.userChoice).outcome==='accepted')instOff();return}
+ $('steps').innerHTML=IOS?(safari?`<ol><li>Toque em compartilhar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2"/></svg>. Se não achar, toque antes nos três pontinhos.</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Se aparecer <b>Abrir como App da Web</b>, deixe <b>desligado</b>. É assim que o microfone funciona.</li><li>Toque em <b>Adicionar</b>.</li></ol>`:'<p>No iPhone, isso é feito pelo <b>Safari</b>. Abra este mesmo endereço no Safari e toque aqui de novo.</p>')+(meta.uid?'':'<p>Crie sua conta também. O iPhone pode limpar o que fica guardado só no navegador.</p>')
+  :'<ol><li>Toque nos três pontinhos do navegador.</li><li>Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</li><li>Confirme em <b>Instalar</b>.</li></ol>';
+ $('dinst').showModal()};
+$('instno').onclick=instOff;addEventListener('appinstalled',()=>{instOff();toast('Pronto, já está na tela do celular')});
+if('serviceWorker'in navigator&&window.isSecureContext)navigator.serviceWorker.register('fazenda-sw.js',{scope:'fazenda.html'}).catch(()=>{});
 
 /* foto */
 $('pic').onclick=()=>$('dpic').showModal();
@@ -593,6 +624,7 @@ async function makePdf(A,t){
   $('pdfnote').textContent=`PDF pronto, com ${n} ${n===1?'página':'páginas'}${shots.length?` e ${shots.length} ${shots.length===1?'foto de nota':'fotos de notas'}`:''}.`}
  catch{if(id!==job)return;b.textContent='Não deu pra montar o PDF';$('pdfnote').textContent='Veja se está com internet e abra esta tela de novo. O texto no WhatsApp funciona do mesmo jeito.'}}
 async function give(f){
+ if(APP){const q=new FileReader;q.onload=()=>FazendaApp.compartilhar(f.name,f.type,q.result.split(',')[1]);q.onerror=()=>toast('Não deu pra preparar o arquivo.');q.readAsDataURL(f);return}
  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:f.name})}catch(e){if(e.name!=='AbortError')toast('Não deu pra abrir o compartilhar. Tente de novo.')}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Arquivo baixado')}
 $('send').onclick=()=>file&&give(file);
