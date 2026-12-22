@@ -156,7 +156,6 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
 <dialog id="dok" aria-labelledby="okh">
  <h2 id="okh"></h2>
  <img id="shot" alt="Foto da nota">
- <button class="big alt" id="more" hidden style="margin-bottom:14px">Falar o que faltou</button>
  <form id="f" novalidate>
   <p id="said" class="small" hidden></p>
   <p id="hint" role="status"></p>
@@ -173,7 +172,6 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
 
 <script>
 {
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const CATS=['Ração e sal','Diesel','Remédio e vacina','Gado','Leite','Conserto','Funcionário','Frete','Outros'];
@@ -342,7 +340,7 @@ const go=t=>{tab=t;$('toast').hidden=true;draw();scrollTo(0,0)};
 /* conferir e guardar */
 function check(e,title,hint){
  cur=e;$('okh').textContent=title;$('hint').textContent=hint||'';$('hint').hidden=!hint;
- $('kv').checked=e.k==='v';$('kg').checked=e.k==='g';$('said').hidden=!e.raw;$('more').hidden=!(e.raw&&SR&&(!e.v||!e.w||!e.k));$('said').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);
+ $('kv').checked=e.k==='v';$('kg').checked=e.k==='g';$('said').hidden=!e.raw;$('said').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);
  for(const i of['what','val'])$(i).classList.toggle('miss',!$(i).value);
  $('del').hidden=!e.id;$('shot').style.display=e.p?'block':'none';if(e.p)$('shot').src=e.p;else $('shot').removeAttribute('src');
  if(!$('dok').open)$('dok').showModal();$('dok').scrollTop=0}
@@ -364,48 +362,31 @@ function understood(s){const e=parse(s),L=[];
  check(e,'Entendi assim',L.join(' ')||'Confere e toque em “Tá certo”.')}
 
 /* falar: usa o reconhecimento de voz do próprio navegador */
-let rec=null,quiet=0,nudge=0,limit=0,said='',ending=false,tries=0;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,quiet=0,limit=0;
 $('ex').innerHTML=PH.map(p=>`<li>${p}</li>`).join('');
 // O Safari às vezes manda a frase repetida ou acumulada: fica só uma vez.
 const heard=a=>{let o='';for(const t of a){const x=o.toLowerCase(),y=t.toLowerCase();if(!t||x.endsWith(y))continue;o=y.startsWith(x)?t:o+' '+t}
  const w=o.trim().split(/\s+/),h=w.length/2;return w.length>=6&&w.length%2===0&&w.slice(0,h).join(' ').toLowerCase()===w.slice(h).join(' ').toLowerCase()?w.slice(0,h).join(' '):o.trim()};
 const tell=t=>$('sayhint').textContent=t;
-const clearAll=()=>[quiet,nudge,limit].forEach(clearTimeout);
-const hush=()=>{clearAll();const x=rec;rec=null;ending=false;$('dsay').classList.remove('on');$('mic').setAttribute('aria-label','Falar de novo');try{x?.abort()}catch{}};
-const missing=t=>{const e=parse(t);return!e.w?'O que foi? Pode falar.':!e.v?'E quanto deu? Pode falar.':''};
-// Espera a pessoa pensar: se ainda falta o valor ou o produto, espera bem mais.
-const wait=()=>{clearTimeout(quiet);clearTimeout(nudge);const t=$('txt').value.trim(),m=t&&missing(t);
- quiet=setTimeout(finish,!t?9000:m?9000:3000);
- tell(!t?'Ouvindo... Fale sem pressa.':'Ouvindo... Toque no botão quando terminar.');
- if(m)nudge=setTimeout(()=>rec&&!ending&&tell(m),1300)};
-function close(){const t=$('txt').value.trim();hush();if(t){$('dsay').close();understood(t)}else tell('Não ouvi nada. Toque no microfone e fale de novo.')}
-function finish(){if(!rec||ending)return;ending=true;clearAll();const x=rec;try{x.stop()}catch{}setTimeout(()=>rec===x&&close(),1500)}
-function listen(before=''){
- hush();said=before;tries=0;$('txt').value=before;
+const hush=()=>{clearTimeout(quiet);clearTimeout(limit);const x=rec;rec=null;$('dsay').classList.remove('on');$('mic').setAttribute('aria-label','Falar de novo');try{x?.abort()}catch{}};
+function listen(){
+ hush();$('txt').value='';
  if(!/^https?:$/.test(location.protocol)||!window.isSecureContext){tell('O microfone só liga com a página no ar, num endereço https. Aberta como arquivo, dá pra escrever embaixo.');return}
  if(!SR){tell('Este navegador não ouve. No iPhone, abra no Safari.');return}
- tell('Ligando o microfone...');limit=setTimeout(finish,60000);
- quiet=setTimeout(()=>rec&&tell('Se aparecer um aviso, toque em Permitir. Se não aparecer nada, toque em Voltar e tente de novo.'),5000);
- turn(true)
-}
-// O celular desliga o microfone sozinho a cada pausa. Aqui ele religa e junta os pedaços.
-function turn(first){
- const x=rec=new SR();let bad='',got=false;x.lang='pt-BR';x.interimResults=true;x.continuous=false;x.maxAlternatives=1;
- x.onstart=()=>{if(rec!==x)return;$('dsay').classList.add('on');$('mic').setAttribute('aria-label','Terminei de falar');if(first)wait()};
- x.onresult=ev=>{if(rec!==x)return;const now=heard([...ev.results].map(q=>q[0].transcript.trim()));if(!now)return;got=true;$('txt').value=heard([said,now]);if(!ending)wait()};
+ const x=rec=new SR();let bad='';x.lang='pt-BR';x.interimResults=true;x.continuous=false;x.maxAlternatives=1;
+ const stop=()=>{try{x.stop()}catch{}};
+ x.onstart=()=>{if(rec!==x)return;clearTimeout(quiet);$('dsay').classList.add('on');$('mic').setAttribute('aria-label','Parar');tell('Ouvindo...')};
+ x.onresult=ev=>{if(rec!==x)return;$('txt').value=heard([...ev.results].map(q=>q[0].transcript.trim()));clearTimeout(quiet);quiet=setTimeout(stop,2200)};
  x.onerror=ev=>{bad=ev.error};
- x.onend=()=>{if(rec!==x)return;said=$('txt').value.trim();
-  if(ending){close();return}
-  if(/not-allowed|service|language|audio-capture|network/.test(bad)){
-   if(said){close();return}
-   hush();tell(bad==='not-allowed'?'O microfone está bloqueado. Libere o microfone pra este site nos ajustes do navegador.':/service|language/.test(bad)?'Ligue a Siri ou o Ditado nos Ajustes do iPhone e tente de novo.':bad==='network'?'Sem internet não consigo ouvir. Dá pra escrever embaixo.':'Não achei o microfone. Dá pra escrever embaixo.');return}
-  tries=got?0:tries+1;if(tries>8){close();return}
-  setTimeout(()=>rec===x&&!ending&&turn(false),120)};
- try{x.start()}catch{if(said)close();else{hush();tell('Não deu pra ligar o microfone. Dá pra escrever embaixo.')}}
+ x.onend=()=>{if(rec!==x)return;hush();const t=$('txt').value.trim();
+  if(t&&!/not-allowed|service/.test(bad)){$('dsay').close();understood(t);return}
+  tell(bad==='not-allowed'?'O microfone está bloqueado. Libere o microfone pra este site nos ajustes do Safari.':/service|language/.test(bad)?'Ligue a Siri ou o Ditado nos Ajustes do iPhone e tente de novo.':bad==='network'?'Sem internet não consigo ouvir. Dá pra escrever embaixo.':'Não ouvi nada. Toque no microfone e fale de novo.')};
+ limit=setTimeout(stop,30000);tell('Ligando o microfone...');quiet=setTimeout(()=>{if(rec===x)tell('Se aparecer um aviso, toque em Permitir. Se não aparecer nada, toque em Voltar e tente de novo.')},5000);
+ try{x.start()}catch{hush();tell('Não deu pra ligar o microfone. Dá pra escrever embaixo.')}
 }
 $('say').onclick=()=>{$('dsay').showModal();$('mic').focus();listen()};
-$('mic').onclick=()=>rec?finish():listen($('txt').value.trim());
-$('more').onclick=()=>{const t=cur.raw;$('dok').close();$('dsay').showModal();$('mic').focus();listen(t)};
+$('mic').onclick=()=>rec?rec.stop():listen();
 $('txt').onfocus=()=>{if(rec){hush();tell('')}};
 $('dsay').onclose=hush;
 $('go').onclick=()=>{const t=$('txt').value.trim();if(!t){tell('Fale ou escreva o que foi.');return}hush();$('dsay').close();understood(t)};
