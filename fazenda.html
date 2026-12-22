@@ -43,6 +43,10 @@ main{flex:1;padding:20px 18px 28px}main[hidden]{display:none}
 .day{width:44px;height:44px;border-radius:10px;background:var(--line);display:grid;place-content:center;font-weight:800;font-size:18px;color:var(--ink)}
 h3{font-size:19px;font-weight:800;margin:0}
 .empty{padding:22px 0;color:var(--soft)}
+.top{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:start}.top p{margin:0 0 2px;font-weight:700;color:var(--soft)}
+.ico{background:var(--card);display:grid;place-content:center;padding:0}.ico svg{width:24px;height:24px}
+#ban{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}#ban p{margin:0 0 10px}#ban button{background:var(--tag);color:var(--dark);font-weight:800;padding:10px 16px;width:100%}
+#now{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--card);padding:12px 16px;font-weight:700;margin:14px 0 0;text-align:left}#now b{font-weight:800;font-size:20px;white-space:nowrap}
 </style>
 <svg class="scene" id="scene" viewBox="0 0 480 168" role="img" aria-label="Porteira com a placa Fazenda em Dia e um boi de brinco amarelo">
  <rect width="480" height="168" fill="#cfeaf4"/><circle cx="438" cy="32" r="18" fill="#ffd21f"/>
@@ -55,15 +59,15 @@ h3{font-size:19px;font-weight:800;margin:0}
 </svg>
 
 <main id="t-anotar">
- <h1>Comprou ou vendeu?</h1>
+ <div id="ban"><p>Estes números são só um exemplo.</p><button id="mine">Começar com os meus</button></div>
+ <div class="top"><div><p id="hi"></p><h1>Comprou ou vendeu?</h1></div><button class="ico" id="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button></div>
+ <button id="now"><span></span><b></b></button>
  <div class="act">
   <button id="say"><svg viewBox="0 0 62 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="21" y="5" width="20" height="33" rx="10" fill="currentColor"/><path d="M11 29a20 20 0 0 0 40 0M31 49v8M21 57h20"/></svg><span>Falar<small>Conta o que foi e quanto deu</small></span></button>
   <button id="pic"><svg viewBox="0 0 62 62"><path d="M22 12h18l5 8h9q4 0 4 4v26q0 4-4 4H8q-4 0-4-4V24q0-4 4-4h9Z" fill="currentColor"/><circle cx="31" cy="36" r="11" fill="#ffd21f"/></svg><span>Foto da nota<small>Guarda a nota aqui</small></span></button>
  </div>
  <h3>Últimas anotações</h3>
  <ul class="list" id="last"></ul>
- <p class="small" id="note"></p>
- <button class="plain" id="reset"></button>
 </main>
 
 <style>
@@ -80,6 +84,7 @@ h3{font-size:19px;font-weight:800;margin:0}
 <main id="t-mes" hidden>
  <div class="mon"><button id="prev" aria-label="Mês anterior">‹</button><h1 class="mname"></h1><button id="next" aria-label="Próximo mês">›</button></div>
  <div id="sum"></div>
+ <div id="hist"></div>
  <h3>Tudo que foi anotado</h3>
  <ul class="list" id="all"></ul>
 </main>
@@ -92,18 +97,34 @@ h3{font-size:19px;font-weight:800;margin:0}
 .doc th,.doc td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}.doc td:nth-child(3){text-align:right;white-space:nowrap}.doc th:nth-child(3){text-align:right}
 .warn{background:var(--tag);color:var(--dark);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:700}
 </style>
+<style>
+.herd{list-style:none;margin:10px 0 26px;padding:0}.herd li{border-bottom:1px solid var(--line)}
+.herd label{display:grid;grid-template-columns:1fr 104px;align-items:center;gap:12px;padding:8px 0;font-size:18px}.herd input{text-align:right;font-weight:800;font-size:20px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 26px}.three button{background:var(--green);color:#fff;font-weight:800;padding:14px 4px}
+</style>
+<main id="t-gado" hidden>
+ <h1>Meu gado</h1>
+ <div class="left" style="margin-top:14px"><i></i><span>No pasto</span><b id="heads"></b></div>
+ <div class="three"><button data-ev="nasc">Nasceu</button><button data-ev="morte">Morreu</button><button data-ev="vac">Vacinei</button></div>
+ <h3>Quantas cabeças</h3>
+ <p class="small" id="herdnote" style="margin:4px 0 0"></p>
+ <ul class="herd" id="herd"></ul>
+ <h3>O que aconteceu</h3>
+ <ul class="list" id="moves"></ul>
+</main>
+
 <main id="t-contador" hidden>
  <h1>Pro contador</h1>
  <p style="margin:8px 0 0">O mês sai arrumado. É só mandar.</p>
  <div class="doc" id="doc"></div>
  <p class="warn" id="warn"></p>
- <a class="btn big" id="wa" target="_blank" rel="noopener">Mandar no WhatsApp</a>
- <button class="plain" id="copy">Copiar o fechamento</button>
- <p class="small">Nesta versão de teste vai o texto. No aplicativo pronto, a ideia é ir um PDF com as fotos das notas.</p>
+ <button class="big" id="send" disabled>Montando o PDF...</button>
+ <p class="small" id="pdfnote" role="status" style="text-align:center;margin:8px 0">Vai o resumo, a lista e a foto de cada nota.</p>
+ <a class="btn plain" id="wa" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;text-decoration:none">Mandar só o texto no WhatsApp</a>
 </main>
 
 <style>
-nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--dark);padding:6px 6px max(6px,env(safe-area-inset-bottom,0px));z-index:2}
+nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--dark);padding:6px 6px max(6px,env(safe-area-inset-bottom,0px));z-index:2}
 nav button{display:grid;justify-items:center;gap:3px;padding:8px 2px;background:none;color:#cfe0d2;font-weight:700;font-size:15px;line-height:1.1}
 nav button[aria-current=page]{background:var(--tag);color:var(--dark)}nav svg{width:26px;height:26px}
 dialog{border:0;padding:22px 18px max(18px,env(safe-area-inset-bottom,0px));width:100%;max-width:480px;max-height:94%;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--paper);color:var(--ink);overflow-y:auto}
@@ -131,6 +152,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
 <nav aria-label="Telas">
  <button data-t="anotar"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 22l1-6L17 4l5 5L10 21Z"/></svg>Anotar</button>
  <button data-t="mes"><svg viewBox="0 0 26 26" fill="currentColor"><rect x="3" y="13" width="5" height="10"/><rect x="10.500" y="4" width="5" height="19"/><rect x="18" y="9" width="5" height="14"/></svg>Meu mês</button>
+ <button data-t="gado"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 8Q4 7 4 3M18 8q4-1 4-5M8 8h10l-1 10q-4 6-8 0ZM8 10q-4-1-6 3 4 2 6.500 0M18 10q4-1 6 3-4 2-6.500 0M11 19h4"/></svg>Gado</button>
  <button data-t="contador"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h11l5 5v15H5ZM9 13h8M9 18h8"/></svg>Contador</button>
 </nav>
 </div>
@@ -163,10 +185,31 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
   <label>O que foi<input id="what" autocomplete="off"></label>
   <div class="two"><label>Valor (R$)<input id="val" inputmode="decimal" autocomplete="off"></label><label>Dia<input id="day" type="date"></label></div>
   <label>Tipo<select id="cat"></select></label>
+  <div class="two" id="hrow"><label>Cabeças<input id="qh" inputmode="numeric" autocomplete="off"></label><label>Qual<select id="qc"></select></label></div>
   <label class="tick"><input type="checkbox" id="has">Tenho a nota</label>
   <button class="big">Tá certo</button>
  </form>
  <button class="plain" id="del" hidden style="color:var(--buy)">Apagar esta anotação</button><button class="plain" data-x>Voltar</button>
+</dialog>
+<dialog id="dev" aria-labelledby="h4s">
+ <h2 id="h4s"></h2>
+ <form id="fe" novalidate>
+  <p id="esaid" class="small" style="margin:0" hidden></p><p id="ehint" role="status" style="margin:0;font-weight:700" hidden></p>
+  <div class="two"><label>Cabeças<input id="eh" inputmode="numeric" autocomplete="off"></label><label>Qual<select id="ec"></select></label></div>
+  <label id="ewl">Qual vacina ou remédio<input id="ew" autocomplete="off" placeholder="Ex.: raiva"></label>
+  <label>Dia<input id="ed" type="date"></label>
+  <button class="big">Tá certo</button>
+ </form>
+ <button class="plain" id="edel" hidden style="color:var(--buy)">Apagar</button><button class="plain" data-x>Voltar</button>
+</dialog>
+
+<dialog id="dcfg" aria-labelledby="h5s">
+ <h2 id="h5s" tabindex="-1" autofocus style="outline:0;box-shadow:none">Ajustes</h2>
+ <label style="margin-bottom:18px">Como quer ser chamado<input id="nome" maxlength="20" autocomplete="off"></label>
+ <p style="margin:0 0 12px">Suas anotações ficam guardadas <b>só neste celular</b>. De vez em quando, guarde uma cópia.</p>
+ <button class="big" id="bak" style="margin-bottom:10px">Guardar uma cópia</button>
+ <div class="file big btn alt">Trazer uma cópia de volta<input type="file" id="back" accept=".json,application/json" aria-label="Trazer uma cópia de volta"></div>
+ <button class="plain" id="reset"></button><button class="plain" data-x>Voltar</button>
 </dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 
@@ -176,16 +219,31 @@ const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&
 const brl=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const CATS=['Ração e sal','Diesel','Remédio e vacina','Gado','Leite','Conserto','Funcionário','Frete','Outros'];
 const MES='Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
-const PH=['Comprei 10 sacos de sal, deu 900 reais','Vendi 2 bezerros por 5 mil','Paguei 640 de diesel'];
+const PH=['Comprei 10 sacos de sal, deu 900 reais','Vendi 2 bezerros por 5 mil','Nasceram 3 bezerros'];
 // Dados de exemplo: [dia, gasto/venda, o que, valor, tipo, tem foto da nota]
-const SAMPLE=[['2026-11-05','g','Sal mineral',870,0,1],['2026-11-10','g','Diesel',1340,1,1],['2026-11-16','v','2 novilhas',7800,3,1],['2026-11-20','g','Vermífugo',380,2,1],['2026-11-30','g','Diária do Tião',1600,6,0],
-['2026-12-02','g','10 sacos de sal mineral',900,0,1],['2026-12-04','v','4 bezerros',9600,3,1],['2026-12-08','g','Diesel',1280,1,1],['2026-12-11','g','Vacina do gado',460,2,1],['2026-12-14','g','Conserto da cerca',350,5,0],['2026-12-17','g','15 sacos de ração',1425,0,1],['2026-12-19','v','Leite da quinzena',2150,4,1]
-].map((a,i)=>({id:'s'+i,d:a[0],k:a[1],w:a[2],v:a[3],c:CATS[a[4]],n:!!a[5]}));
+const SAMPLE=[['2026-09-08','g','20 sacos de sal mineral',1780,0,1],['2026-09-15','v','6 bezerros',13800,3,1,6,'Bezerros'],['2026-09-24','g','Diesel',1210,1,1],['2026-09-30','g','Diária do Tião',1600,6,0],
+['2026-10-06','g','25 sacos de ração',2375,0,1],['2026-10-14','v','Leite da quinzena',2080,4,1],['2026-10-19','g','Pneu do trator',2900,5,1],['2026-10-28','v','Leite da quinzena',2110,4,1],
+['2026-11-05','g','Sal mineral',870,0,1],['2026-11-10','g','Diesel',1340,1,1],['2026-11-16','v','2 novilhas',7800,3,1,2,'Novilhas'],['2026-11-20','g','Vermífugo',380,2,1],['2026-11-30','g','Diária do Tião',1600,6,0],
+['2026-12-02','g','10 sacos de sal mineral',900,0,1],['2026-12-04','v','4 bezerros',9600,3,1,4,'Bezerros'],['2026-12-08','g','Diesel',1280,1,1],['2026-12-11','g','Vacina do gado',460,2,1],['2026-12-14','g','Conserto da cerca',350,5,0],['2026-12-17','g','15 sacos de ração',1425,0,1],['2026-12-19','v','Leite da quinzena',2150,4,1]
+].map((a,i)=>({id:'s'+i,d:a[0],k:a[1],w:a[2],v:a[3],c:CATS[a[4]],n:!!a[5],...(a[6]?{h:a[6],cl:a[7]}:{})})).concat([['2026-12-06','nasc',3,'Bezerros',''],['2026-12-11','vac',62,'Vacas','raiva'],['2026-12-15','morte',1,'Vacas','']].map((a,i)=>({id:'e'+i,k:'e',d:a[0],t:a[1],h:a[2],cl:a[3],w:a[4]})));
+const HERD=['Vacas','Bois','Bezerros','Novilhas','Touros','Outros'], HSAMPLE={Vacas:63,Bois:18,Bezerros:31,Novilhas:13,Touros:2,Outros:0};
 const KEY='fazenda-em-dia-1';
-let E=SAMPLE.slice(),real=false,tab='anotar',mon='',cur=null,undo=null,tt;
+let E=SAMPLE.slice(),H={...HSAMPLE},real=false,name='',tab='anotar',mon='',cur=null,ecur=null,undo=null,tt;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,real}))}catch{setTimeout(()=>toast('Não coube na memória. Apague fotos antigas.'),50)}};
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s?.E)){E=s.E;real=!!s.real}}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,H,real,name}));return true}catch{setTimeout(()=>toast('Não coube na memória. Guarde uma cópia nos Ajustes.'),50);return false}};
+const okDate=d=>/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d), num=v=>Number.isFinite(+v)&&+v>0?+v:0, txt=(v,n)=>String(v??'').slice(0,n);
+// Só deixa entrar anotação no formato certo, venha da memória ou de uma cópia.
+const clean=a=>(Array.isArray(a)?a:[]).filter(e=>e&&okDate(e.d)&&(e.k==='e'?['nasc','morte','vac'].includes(e.t)&&num(e.h):(e.k==='g'||e.k==='v')&&num(e.v))).map(e=>({id:txt(e.id,40),k:e.k,d:e.d,w:txt(e.w,120),...(e.k==='e'?{t:e.t}:{v:num(e.v),c:CATS.includes(e.c)?e.c:CATS[8],n:!!e.n}),...(num(e.h)?{h:Math.round(num(e.h)),cl:HERD.includes(e.cl)?e.cl:'Outros'}:{}),...(/^data:image\//.test(e.p||'')?{p:e.p}:{}),...(e.f?{f:txt(e.f,40)}:{})}));
+const cleanH=h=>Object.fromEntries(HERD.map(c=>[c,Number.isFinite(+h?.[c])?Math.round(+h[c]):0]));
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s){real=!!s.real;name=txt(s.name,20);const mine=clean(s.E);E=real?mine:SAMPLE.concat(mine.filter(e=>!/^[se]\d+$/.test(e.id)));if(s.H)H=cleanH(s.H);else if(real)H=cleanH({})}}catch{}
+ const q=new URLSearchParams(location.search).get('nome');if(q&&!name){name=txt(q.trim(),20);save()}};
+
+/* fotos grandes ficam no IndexedDB; na lista vai só a miniatura */
+const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('fazenda-em-dia',1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const pics=async(mode,fn)=>{const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('fotos',mode),q=fn(t.objectStore('fotos'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+const putPic=(id,u)=>pics('readwrite',o=>o.put(u,id)), getPic=id=>pics('readonly',o=>o.get(id)).catch(()=>null);
+const sweep=async()=>{try{const use=new Set(E.map(e=>e.f)),ks=await pics('readonly',o=>o.getAllKeys());for(const k of ks)if(!use.has(k))await pics('readwrite',o=>o.delete(k))}catch{}};
+
 
 /* entende a frase: acha se foi gasto ou venda, o produto, a quantidade, o valor e o dia */
 const NUM={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,meia:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
@@ -236,6 +294,14 @@ function side(L){ // 'v' venda, 'g' gasto; fraco: 'V' e 'G'; null quando não d�
   if(!weak)weak=SELLW.test(t)?'V':BUYW.test(t)?'G':null}
  return weak}
 
+const kind=t=>/^vaca/.test(t)?'Vacas':/^(boi|garrote)s?$/.test(t)?'Bois':/^bezerr/.test(t)?'Bezerros':/^novilh/.test(t)?'Novilhas':/^touro/.test(t)?'Touros':'Outros';
+// Nascimento, morte e vacina: mexem no gado, não no dinheiro
+function event(raw,e){const P=' '+raw.toLowerCase()+' ',t=/ (nasceu|nasceram|nascimento|pariu|pariram|deu cria|deram cria) /.test(P)?'nasc':/ (morreu|morreram|morte|perdi) /.test(P)?'morte':!e.v&&/ (vacinei|vacinamos|vacinar|vermifuguei|apliquei|dei vacina|dei remédio) /.test(P)?'vac':null;
+ if(!t||(/ perdi /.test(P)&&!e.cl))return null;
+ let w='',cl=e.cl||(t==='nasc'?'Bezerros':'Vacas'),h=e.h;
+ if(t==='nasc'){if(cl!=='Bezerros')h=/ (pariu|deu cria) /.test(P)&&!e.h?1:h||1;cl='Bezerros'}
+ if(t==='vac')w=(P.match(/(aftosa|brucelose|raiva|clostridiose|carbúnculo|vermífugo|vermifug|ivermectina|carrapat)/)||[])[1]||'';if(/^vermifug/.test(w))w='vermífugo';if(w==='carrapat')w='carrapaticida';
+ return{k:'e',t,h:h||null,cl,w,d:e.d,raw:e.raw}}
 function when(L){
  const P=L.join(' ');let m;
  if(L.includes('anteontem')||/antes de ontem/.test(P))return back(2);
@@ -304,34 +370,50 @@ function parse(raw){
  if(w)w=w[0].toUpperCase()+w.slice(1);
  let k=side(L);const inp=[1,2,5,6].includes(cat)||/(^|\s)(sal|raç|farelo|suplemento|ureia|núcleo|adubo|calcário|veneno|luz|energia|água|internet|aluguel|imposto)/i.test(w); // coisa que se compra
  if(k==='V'||!k)k=inp?'g':k&&'v';else if(k==='G')k='g';
- return{k,w,v:val>0?Math.round(val*100)/100:null,c:CATS[cat],d:when(L),calc,ask,raw:raw.trim()}}
+ const beast=C.find(c=>c.c===3&&c===(C.slice().sort((x,y)=>y.p-x.p).find(x=>x.c===3)));let h=null,cl=null;
+ if(beast){const g=L.slice(beast.a,beast.b).find(t=>lex(t)===3),unit=beast.n&&L[beast.n.j];cl=kind(g);h=beast.n?(UNIT.test(unit)&&!/^cabeças?$/.test(unit)?null:beast.n.n):/s$/.test(g)||/^(gado|boiada)$/.test(g)?null:1}
+ return{h,cl,k,w,v:val>0?Math.round(val*100)/100:null,c:CATS[cat],d:when(L),calc,ask,raw:raw.trim()}}
 
 /* telas */
-const months=()=>[...new Set(E.map(e=>e.d.slice(0,7)))].sort();
+const months=()=>[...new Set(E.filter(e=>e.k!=='e').map(e=>e.d.slice(0,7)))].sort();
 const mname=m=>MES[+m.slice(5)-1]+' de '+m.slice(0,4);
-const row=e=>`<li><button data-e="${esc(e.id)}"><span class="day">${+e.d.slice(8)}</span><span><b style="color:var(--ink);font-size:17px">${esc(e.w)}</b>${esc(e.c)}${e.n?', com nota':', sem nota'}</span><strong class="${e.k==='v'?'sell':'buy'}">${e.k==='v'?'+':'−'} ${brl(e.v)}</strong></button></li>`;
+const EV={nasc:['Nasceu','Nasceram'],morte:['Morreu','Morreram'],vac:['Vacinou','Vacinou']};
+const one=(c,n)=>n===1?({Vacas:'vaca',Bois:'boi',Bezerros:'bezerro',Novilhas:'novilha',Touros:'touro',Outros:'cabeça'})[c]:c==='Outros'?'cabeças':c.toLowerCase();
+const move=e=>e.k==='e'?(e.t==='nasc'?e.h:e.t==='morte'?-e.h:0):e.h?(e.k==='v'?-e.h:e.h):0;
+const count=c=>H[c]+E.reduce((t,e)=>t+(e.cl===c?move(e):0),0);
+const erow=e=>`<li><button data-e="${esc(e.id)}"><span class="day">${+e.d.slice(8)}</span><span><b style="color:var(--ink);font-size:17px">${e.k==='e'?`${EV[e.t][e.h===1?0:1]} ${e.h.toLocaleString('pt-BR')} ${one(e.cl,e.h)}`:(e.k==='v'?'Vendeu ':'Comprou ')+e.h.toLocaleString('pt-BR')+' '+one(e.cl,e.h)}</b>${e.d.slice(8)}/${e.d.slice(5,7)}${e.k==='e'&&e.w?', '+esc(e.w):''}</span><strong class="${move(e)<0?'buy':'sell'}">${move(e)?(move(e)>0?'+':'−')+' '+Math.abs(move(e)).toLocaleString('pt-BR'):''}</strong></button></li>`;
+const row=e=>e.k==='e'?erow(e):`<li><button data-e="${esc(e.id)}"><span class="day">${+e.d.slice(8)}</span><span><b style="color:var(--ink);font-size:17px">${esc(e.w)}</b>${esc(e.c)}${e.n?', com nota':', sem nota'}</span><strong class="${e.k==='v'?'sell':'buy'}">${e.k==='v'?'+':'−'} ${brl(e.v)}</strong></button></li>`;
 const by=(a,b)=>b.d.localeCompare(a.d)||String(b.id).localeCompare(String(a.id));
 const totals=L=>{const s=k=>L.filter(e=>e.k===k).reduce((t,e)=>t+Math.round(e.v*100),0);const g=s('g'),v=s('v');return{g:g/100,v:v/100,r:(v-g)/100}};
 function draw(){
  const M=months(),now=today().slice(0,7);
  if(!M.includes(mon))mon=M.includes(now)?now:M.at(-1)||now;
- const L=E.filter(e=>e.d.startsWith(mon)).sort(by),t=totals(L),none='<li class="empty">Nada anotado ainda. Toque em Falar pra começar.</li>';
+ const L=E.filter(e=>e.k!=='e'&&e.d.startsWith(mon)).sort(by),t=totals(L),none='<li class="empty">Nada anotado ainda. Toque em Falar pra começar.</li>';
  document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='t-'+tab);
  document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('scene').style.display=tab==='anotar'?'':'none';
  $('last').innerHTML=E.slice().sort((a,b)=>(+b.id||0)-(+a.id||0)||by(a,b)).slice(0,3).map(row).join('')||none;
- $('note').textContent=real?'Versão de teste. O que você anota fica só neste celular e pode se perder.':'Versão de teste, com dados de exemplo.';
- $('reset').textContent=real?'Voltar os dados de exemplo':'Apagar os exemplos e testar com os meus';
+ const hr=new Date().getHours();$('hi').textContent=(hr<5||hr>=18?'Boa noite':hr<12?'Bom dia':'Boa tarde')+(name?', '+name:'');
+ $('ban').hidden=real;$('nome').value=name;
+ {const n=M.includes(now)?now:mon,q=totals(E.filter(e=>e.d.startsWith(n)));$('now').firstElementChild.textContent=`${MES[+n.slice(5)-1]}: ${q.r<0?'faltou':'sobrou'}`;$('now').lastElementChild.textContent=brl(Math.abs(q.r));$('now').hidden=!E.some(e=>e.k!=='e')}
+ $('reset').textContent=real?'Apagar tudo e voltar os exemplos':'Apagar os exemplos e começar com os meus';
  document.querySelector('.mname').textContent=mname(mon);
  $('prev').disabled=!M.some(x=>x<mon);$('next').disabled=!M.some(x=>x>mon);
  const mx=Math.max(t.v,t.g,1),C=CATS.map(c=>[c,totals(L.filter(e=>e.c===c)).g]).filter(c=>c[1]).sort((a,b)=>b[1]-a[1]);
  const bar=(n,v,m,c)=>`<div><p><span>${esc(n)}</span><span>${brl(v)}</span></p><div><i style="width:${v/m*100}%;background:${c}"></i></div></div>`;
  $('sum').innerHTML=`<div class="left"><i></i><span>${t.r<0?'Faltou':'Sobrou'}</span><b>${brl(Math.abs(t.r))}</b></div><div class="bars">${bar('Vendeu',t.v,mx,'var(--sell)')+bar('Gastou',t.g,mx,'var(--buy)')}</div>`+(C.length?`<h3>Pra onde foi o dinheiro</h3><div class="bars cat" style="margin-top:12px">${C.map(c=>bar(c[0],c[1],C[0][1],'var(--buy)')).join('')}</div>`:'');
  $('all').innerHTML=L.map(row).join('')||none;
+ {const h=M.filter(m=>m<=mon).slice(-6).map(m=>[m,totals(E.filter(e=>e.d.startsWith(m))).r]),x=Math.max(...h.map(a=>Math.abs(a[1])),1),p=h.at(-2);
+ $('hist').innerHTML=h.length>1?`<h3>Mês a mês</h3>${(d=>`<p style="margin:4px 0 0">${d===0?'Igual ao mês anterior.':`${brl(Math.abs(d))} a ${d>0?'mais':'menos'} que em ${MES[+p[0].slice(5)-1].toLowerCase()}.`}</p>`)(Math.round((t.r-p[1])*100)/100)}<div class="bars cat" style="margin-top:12px">${h.map(a=>`<div><p><span>${MES[+a[0].slice(5)-1]}</span><span class="${a[1]<0?'buy':''}">${a[1]<0?'− ':''}${brl(Math.abs(a[1]))}</span></p><div><i style="width:${Math.abs(a[1])/x*100}%;background:var(--${a[1]<0?'buy':'sell'})"></i></div></div>`).join('')}</div>`:''}
+ {const c=HERD.map(k=>[k,count(k)]),n=c.reduce((q,k)=>q+Math.max(0,k[1]),0);$('heads').textContent=n.toLocaleString('pt-BR')+(n===1?' cabeça':' cabeças');
+ $('herdnote').textContent=c.some(k=>k[1]<0)?'Saiu mais gado do que você tinha anotado. Acerte os números.':n?'Venda, compra, nascimento e morte mudam sozinhos. Se precisar, corrija aqui.':'Digite quanto você tem hoje. Depois muda sozinho.';
+ $('herd').innerHTML=c.map(([k,v])=>`<li><label>${k==='Bois'?'Bois e garrotes':k}<input data-h="${k}" inputmode="numeric" value="${Math.max(0,v)}"></label></li>`).join('');
+ $('moves').innerHTML=E.filter(e=>e.h).sort(by).slice(0,15).map(erow).join('')||'<li class="empty">Nada ainda. Fale “nasceram 3 bezerros” na tela Anotar.</li>'}
  const A=L.slice().reverse(),no=A.filter(e=>!e.n).length;
  $('doc').innerHTML=`<h2>Fechamento de ${mname(mon).toLowerCase()}</h2><dl><dt>Vendeu</dt><dd>${brl(t.v)}</dd><dt>Gastou</dt><dd>${brl(t.g)}</dd><dt>${t.r<0?'Faltou':'Sobrou'}</dt><dd>${brl(Math.abs(t.r))}</dd></dl><table><thead><tr><th>Dia</th><th>O que foi</th><th>Valor</th><th>Nota</th></tr></thead><tbody>${A.map(e=>`<tr><td>${e.d.slice(8)}/${e.d.slice(5,7)}</td><td>${esc(e.w)}</td><td class="${e.k==='v'?'sell':'buy'}">${e.k==='v'?'+':'−'} ${brl(e.v)}</td><td>${e.n?'Sim':'Não'}</td></tr>`).join('')}</tbody></table>`;
  $('warn').hidden=!no;$('warn').textContent=no===1?'1 anotação está sem nota. Se achar o papel, toque nela em Meu mês e marque “Tenho a nota”.':no+' anotações estão sem nota. Se achar os papéis, toque nelas em Meu mês e marque “Tenho a nota”.';
- $('wa').href='https://wa.me/?text='+encodeURIComponent(report(A,t));
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(report(A,t));$('wa').hidden=!A.length;
+ if(tab==='contador')makePdf(A,t);
 }
 const report=(A,t)=>`Fechamento de ${mname(mon).toLowerCase()}\n\nVendeu: ${brl(t.v)}\nGastou: ${brl(t.g)}\n${t.r<0?'Faltou':'Sobrou'}: ${brl(Math.abs(t.r))}\n\n`+A.map(e=>`${e.d.slice(8)}/${e.d.slice(5,7)} ${e.k==='v'?'Venda':'Gasto'}: ${e.w}, ${brl(e.v)} (${e.n?'com':'sem'} nota)`).join('\n')+(real?'':'\n\n(Dados de exemplo)');
 function toast(s,u){clearTimeout(tt);const b=$('toast').lastElementChild;undo=u;$('toast').firstElementChild.textContent=s;b.hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,6000)}
@@ -340,7 +422,7 @@ const go=t=>{tab=t;$('toast').hidden=true;draw();scrollTo(0,0)};
 /* conferir e guardar */
 function check(e,title,hint){
  cur=e;$('okh').textContent=title;$('hint').textContent=hint||'';$('hint').hidden=!hint;
- $('kv').checked=e.k==='v';$('kg').checked=e.k==='g';$('said').hidden=!e.raw;$('said').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);
+ $('kv').checked=e.k==='v';$('kg').checked=e.k==='g';$('said').hidden=!e.raw;$('said').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('what').value=e.w||'';$('val').value=e.v?e.v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';$('day').value=e.d;$('cat').value=e.c;$('has').checked=!!(e.n||e.p);$('qh').value=e.h||'';$('qc').value=e.cl||'Vacas';$('hrow').hidden=e.c!=='Gado';
  for(const i of['what','val'])$(i).classList.toggle('miss',!$(i).value);
  $('del').hidden=!e.id;$('shot').style.display=e.p?'block':'none';if(e.p)$('shot').src=e.p;else $('shot').removeAttribute('src');
  if(!$('dok').open)$('dok').showModal();$('dok').scrollTop=0}
@@ -350,11 +432,17 @@ $('f').onsubmit=ev=>{ev.preventDefault();
  $('val').classList.toggle('miss',!v);$('what').classList.toggle('miss',!w);
  if(!$('kv').checked&&!$('kg').checked){$('hint').hidden=false;$('hint').textContent='Foi gasto ou venda? Toque em um dos dois.';$('dok').scrollTop=0;return}
  if(!v||!w){$('hint').hidden=false;$('hint').textContent=!v?'Faltou o valor. Quanto deu?':'Faltou dizer o que foi.';$(!v?'val':'what').focus();return}
- const old=E.slice(),wasReal=real,e={id:cur.id||String(Date.now()),k:$('kv').checked?'v':'g',w,v,d:$('day').value||today(),c:$('cat').value,n:$('has').checked,p:cur.p};
- E=E.filter(x=>x.id!==e.id).concat(e);mon=e.d.slice(0,7);save();$('dok').close();draw();
- toast(cur.id?'Anotação corrigida':'Anotado!',()=>{E=old;real=wasReal;save();draw()})};
+ const old=E.slice(),wasReal=real,e={id:cur.id||String(Date.now()),k:$('kv').checked?'v':'g',w,v,d:$('day').value||today(),c:$('cat').value,n:$('has').checked,...(cur.p?{p:cur.p}:{}),...(cur.f?{f:cur.f}:{})},hh=$('cat').value==='Gado'?parseInt($('qh').value.replace(/\D/g,''))||0:0;if(hh){e.h=hh;e.cl=$('qc').value}
+ navigator.storage?.persist?.().catch(()=>{});E=E.filter(x=>x.id!==e.id).concat(e);mon=e.d.slice(0,7);save();$('dok').close();draw();
+ toast(cur.id?'Anotação corrigida':hh?`Anotado! ${e.k==='v'?(hh===1?'Saiu':'Saíram'):(hh===1?'Entrou':'Entraram')} ${hh} ${one(e.cl,hh)}`:'Anotado!',()=>{E=old;real=wasReal;save();draw()})};
 $('del').onclick=()=>{const old=E.slice();E=E.filter(x=>x.id!==cur.id);save();$('dok').close();draw();toast('Apagado',()=>{E=old;save();draw()})};
-function understood(s){const e=parse(s),L=[];
+/* nasceu, morreu, vacinei */
+function checkEv(e,hint){ecur=e;$('h4s').textContent={nasc:'Nasceu',morte:'Morreu',vac:'Vacinei'}[e.t];$('ewl').hidden=e.t!=='vac';$('eh').value=e.h||'';$('ec').value=e.cl;$('ew').value=e.w||'';$('ed').value=e.d;
+ $('esaid').hidden=!e.raw;$('esaid').textContent=e.raw?'Você falou: “'+e.raw+'”':'';$('ehint').hidden=!hint;$('ehint').textContent=hint||'';$('edel').hidden=!e.id;$('dev').showModal()}
+$('fe').onsubmit=ev=>{ev.preventDefault();const h=parseInt($('eh').value.replace(/\D/g,''))||0;$('eh').classList.toggle('miss',!h);if(!h){$('ehint').hidden=false;$('ehint').textContent='Quantas cabeças?';$('eh').focus();return}
+ const old=E.slice(),e={id:ecur.id||String(Date.now()),k:'e',t:ecur.t,h,cl:$('ec').value,w:ecur.t==='vac'?$('ew').value.trim():'',d:$('ed').value||today()};E=E.filter(x=>x.id!==e.id).concat(e);save();$('dev').close();draw();toast('Anotado!',()=>{E=old;save();draw()})};
+$('edel').onclick=()=>{const old=E.slice();E=E.filter(x=>x.id!==ecur.id);save();$('dev').close();draw();toast('Apagado',()=>{E=old;save();draw()})};
+function understood(s){const e=parse(s),L=[],x=event(s,e);if(x){checkEv(x,x.h?'Confere e toque em “Tá certo”.':'Quantas cabeças?');return}
  if(!e.k)L.push('Foi gasto ou venda? Toque em um dos dois.');
  if(!e.w)L.push('Não peguei o que foi. Escreva embaixo.');
  if(!e.v)L.push(e.ask||'Faltou o valor. Quanto deu?');
@@ -393,24 +481,67 @@ $('go').onclick=()=>{const t=$('txt').value.trim();if(!t){tell('Fale ou escreva 
 
 /* foto */
 const NOTE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="250" font-family="monospace" font-size="15"><rect width="300" height="250" fill="#fffdf2"/><text x="150" y="32" text-anchor="middle" font-weight="bold" font-size="18">NOTA DE EXEMPLO</text><path d="M20 48H280M20 160H280" stroke="#888" stroke-dasharray="5"/><text x="20" y="78">Arame farpado 500 m</text><text x="20" y="100">3 rolos x 390,00</text><text x="20" y="130">Grampo de cerca</text><text x="20" y="150">2 kg x 24,00</text><text x="20" y="194" font-weight="bold" font-size="20">TOTAL  R$ 1.218,00</text><text x="20" y="226">18/12/2026</text></svg>');
-$('pic').onclick=()=>$('dpic').showModal();
-$('demo').onclick=()=>{$('dpic').close();check({k:'g',w:'3 rolos de arame e grampo',v:1218,d:'2026-12-18',c:CATS[5],p:NOTE},'Li a nota assim','Confere e toque em “Tá certo”.')};
+$('pic').onclick=()=>{$('demo').hidden=real;$('dpic').showModal()};
+$('demo').onclick=()=>{$('dpic').close();check({k:'g',w:'3 rolos de arame e grampo',v:1218,d:'2026-12-18',c:CATS[5],p:NOTE},'Nota de exemplo','É assim que fica guardada junto do gasto.')};
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
- try{const im=await createImageBitmap(f),mk=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k|0);c.height=Math.max(1,im.height*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c},small=mk(700).toDataURL('image/jpeg',.5);
+ try{const im=await createImageBitmap(f),mk=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k|0);c.height=Math.max(1,im.height*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c},small=mk(320).toDataURL('image/jpeg',.6),fid='f'+Date.now();let f2=fid;try{await putPic(fid,mk(1400).toDataURL('image/jpeg',.72))}catch{f2=null}
   $('dpic').close();
-  check({k:null,w:'',v:null,d:today(),c:CATS[8],p:small},'Foto guardada','Diga se foi gasto ou venda, o que foi e quanto deu. A leitura automática da nota vem depois.')}
+  check({k:null,w:'',v:null,d:today(),c:CATS[8],p:small,f:f2},'Foto guardada','Diga se foi gasto ou venda, o que foi e quanto deu.')}
  catch{$('dpic').close();toast('Não deu pra abrir essa foto. Tente outra.')}};
 
 /* toques gerais */
 document.querySelector('nav').onclick=ev=>{const b=ev.target.closest('button');if(b)go(b.dataset.t)};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-for(const i of['last','all'])$(i).onclick=ev=>{const b=ev.target.closest('[data-e]'),e=b&&E.find(x=>String(x.id)===b.dataset.e);if(e)check({...e},'Corrigir anotação')};
+for(const i of['last','all','moves'])$(i).onclick=ev=>{const b=ev.target.closest('[data-e]'),e=b&&E.find(x=>String(x.id)===b.dataset.e);if(e)e.k==='e'?checkEv({...e}):check({...e},'Corrigir anotação')};
 $('prev').onclick=()=>{mon=months().filter(x=>x<mon).at(-1);draw()};$('next').onclick=()=>{mon=months().find(x=>x>mon);draw()};
-$('reset').onclick=()=>{const o=[E,real];E=real?SAMPLE.slice():[];real=!real;mon='';save();draw();toast(real?'Pronto, tudo limpo':'Exemplos de volta',()=>{[E,real]=o;save();draw()})};
+const swap=()=>{const o=[E,H,real];E=real?SAMPLE.slice():[];H=real?{...HSAMPLE}:cleanH({});real=!real;mon='';save();$('dcfg').open&&$('dcfg').close();draw();toast(real?'Pronto, é tudo seu':'Exemplos de volta',()=>{[E,H,real]=o;save();draw()})};
+$('reset').onclick=$('mine').onclick=swap;
+$('cfg').onclick=()=>$('dcfg').showModal();$('now').onclick=()=>{mon='';go('mes')};
+$('nome').onchange=()=>{name=$('nome').value.trim().slice(0,20);save();draw()};
+$('herd').onchange=ev=>{const c=ev.target.dataset.h;if(!c)return;const old={...H};H[c]+=(parseInt(ev.target.value.replace(/\D/g,''))||0)-count(c);save();draw();toast('Gado acertado',()=>{H=old;save();draw()})};
+document.querySelector('.three').onclick=ev=>{const t=ev.target.dataset.ev;if(t)checkEv({t,h:null,cl:t==='nasc'?'Bezerros':'Vacas',d:today()})};
 $('toast').lastElementChild.onclick=()=>{undo?.();$('toast').hidden=true};
-$('copy').onclick=async()=>{const A=E.filter(e=>e.d.startsWith(mon)).sort(by).reverse();try{await navigator.clipboard.writeText(report(A,totals(A)));toast('Fechamento copiado')}catch{toast('Não deu pra copiar aqui')}};
+
+/* PDF do contador */
+const LIB='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';let lib=null,job=0,file=null;
+const loadLib=()=>lib??=new Promise((ok,no)=>{const x=document.createElement('script');x.src=LIB;x.integrity='sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/';x.crossOrigin='anonymous';x.onload=()=>ok(window.jspdf.jsPDF);x.onerror=()=>{lib=null;x.remove();no()};document.head.append(x)});
+const jpg=u=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,1400/Math.max(i.width,i.height))*(u.startsWith('data:image/svg')?3:1);c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);ok({u:c.toDataURL('image/jpeg',.8),w:c.width,h:c.height})};i.onerror=()=>ok(null);i.src=u});
+const lat=t=>String(t).replace(/[“”]/g,'"').replace(/−/g,'-').replace(/[^\x20-\xff]/g,'');
+async function makePdf(A,t){
+ const id=++job,b=$('send');file=null;b.disabled=true;b.textContent=A.length?'Montando o PDF...':'Nada anotado neste mês';if(!A.length)return;
+ try{const J=await loadLib(),shots=[];
+  for(const e of A){if(!e.p&&!e.f)continue;const u=e.f&&await getPic(e.f)||e.p,i=u&&await jpg(u);if(i)shots.push([e,i])}
+  if(id!==job)return;
+  const D=new J({unit:'mm',format:'a4',compress:true}),dm=e=>e.d.slice(8)+'/'+e.d.slice(5,7),R=(s,x,y)=>D.text(lat(s),x,y,{align:'right'}),X=(s,x,y)=>D.text(lat(s),x,y),B=(z,bold,c=[27,46,31])=>{D.setFont('helvetica',bold?'bold':'normal');D.setFontSize(z);D.setTextColor(...c)};
+  D.setFillColor(29,90,51);D.rect(0,0,210,34,'F');B(20,1,[255,255,255]);X('Fechamento de '+mname(mon).toLowerCase(),15,16);B(11,0,[255,255,255]);X('Fazenda em Dia'+(name?'  |  '+name:''),15,25);if(!real)R('DADOS DE EXEMPLO',195,25);
+  [['Vendeu',t.v],['Gastou',t.g],[t.r<0?'Faltou':'Sobrou',Math.abs(t.r)]].forEach((c,i)=>{const x=15+i*61;D.setFillColor(...(i===2?[255,210,31]:[234,244,226]));D.roundedRect(x,42,58,22,3,3,'F');B(11,0);X(c[0],x+5,50);B(15,1);X(brl(c[1]),x+5,59)});
+  let y=76;const head=()=>{B(10,1,[83,102,90]);X('Dia',15,y);X('O que foi',30,y);X('Tipo',98,y);R('Gasto',150,y);R('Venda',178,y);X('Nota',185,y);y+=2.500;D.setDrawColor(190,205,180);D.line(15,y,195,y);y+=6};head();
+  for(const e of A){const w=D.setFontSize(10).splitTextToSize(lat(e.w),64),h=Math.max(1,w.length)*4.600+2.600;if(y+h>280){D.addPage();y=20;head()}
+   B(10,0);X(dm(e),15,y);D.text(w,30,y);X(e.c,98,y);R(brl(e.v),e.k==='g'?150:178,y);X(e.n?'Sim':'Não',185,y);y+=h}
+  if(y+16>285){D.addPage();y=20}D.line(15,y-2,195,y-2);y+=4;B(10,1);X('Total',30,y);R(brl(t.g),150,y);R(brl(t.v),178,y);y+=9;B(9,0,[83,102,90]);X('Anotado pelo produtor. Para conferência do contador.',15,y);
+  for(const[e,i]of shots){D.addPage();B(13,1);D.text(D.splitTextToSize(lat(`${dm(e)}  ${e.w}  ${brl(e.v)}`),180),15,20);const k=Math.min(180/i.w,245/i.h);D.addImage(i.u,'JPEG',15,34,i.w*k,i.h*k)}
+  const n=D.getNumberOfPages();for(let p=1;p<=n;p++){D.setPage(p);B(9,0,[83,102,90]);R(p+' de '+n,195,291)}
+  file=new File([D.output('blob')],`Fechamento ${mon.slice(5)}-${mon.slice(0,4)}.pdf`,{type:'application/pdf'});b.disabled=false;b.textContent='Mandar pro contador';
+  $('pdfnote').textContent=`PDF pronto, com ${n} ${n===1?'página':'páginas'}${shots.length?` e ${shots.length} ${shots.length===1?'foto de nota':'fotos de notas'}`:''}.`}
+ catch{if(id!==job)return;b.textContent='Não deu pra montar o PDF';$('pdfnote').textContent='Veja se está com internet e abra esta tela de novo. O texto no WhatsApp funciona do mesmo jeito.'}}
+async function give(f){
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:f.name})}catch(e){if(e.name!=='AbortError')toast('Não deu pra abrir o compartilhar. Tente de novo.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Arquivo baixado')}
+$('send').onclick=()=>file&&give(file);
+
+/* cópia de segurança */
+$('bak').onclick=()=>{const b=$('bak');if(b.ready){give(b.ready);b.ready=null;b.textContent='Guardar uma cópia';return}
+ b.disabled=true;(async()=>{const fotos={};for(const e of E)if(e.f){const u=await getPic(e.f);if(u)fotos[e.f]=u}
+ b.ready=new File([JSON.stringify({app:'fazenda-em-dia',E,H,real,name,fotos})],`Fazenda em Dia ${today()}.json`,{type:'application/json'});b.disabled=false;b.textContent='Pronto. Toque pra guardar'})()};
+$('back').onchange=async()=>{const f=$('back').files[0];$('back').value='';if(!f)return;
+ try{const s=JSON.parse(await f.text());if(s?.app!=='fazenda-em-dia'||!Array.isArray(s.E))throw 0;const o=[E,H,real,name];
+  for(const[k,u]of Object.entries(s.fotos||{}))if(/^f\d+$/.test(k)&&/^data:image\/jpeg/.test(u))await putPic(k,u);
+  E=clean(s.E);H=cleanH(s.H);real=!!s.real;name=txt(s.name,20);mon='';save();$('dcfg').close();draw();toast('Cópia trazida de volta',()=>{[E,H,real,name]=o;save();draw()})}
+ catch{$('dcfg').close();toast('Esse arquivo não é uma cópia do Fazenda em Dia.')}};
+$('cat').onchange=()=>$('hrow').hidden=$('cat').value!=='Gado';
+$('qc').innerHTML=$('ec').innerHTML=HERD.map(c=>`<option value="${c}">${c==='Bois'?'Bois e garrotes':c}</option>`).join('');
 $('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-load();draw();
+load();draw();sweep();
 }
 </script>
 </body>
