@@ -43,7 +43,7 @@ main{flex:1;padding:20px 18px 28px}main[hidden]{display:none}
 .day{width:44px;height:44px;border-radius:10px;background:var(--line);display:grid;place-content:center;font-weight:800;font-size:18px;color:var(--ink)}
 h3{font-size:19px;font-weight:800;margin:0}
 .empty{padding:22px 0;color:var(--soft)}
-.top{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:start}.top p{margin:0 0 2px;font-weight:700;color:var(--soft)}
+.top{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:center}
 .ico{background:var(--card);display:grid;place-content:center;padding:0}.ico svg{width:24px;height:24px}
 #ban{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}#ban p{margin:0 0 10px}#ban button{background:var(--tag);color:var(--dark);font-weight:800;padding:10px 16px;width:100%}
 #now{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--card);padding:12px 16px;font-weight:700;margin:14px 0 0;text-align:left}#now b{font-weight:800;font-size:20px;white-space:nowrap}
@@ -60,7 +60,7 @@ h3{font-size:19px;font-weight:800;margin:0}
 
 <main id="t-anotar">
  <div id="ban"><p>Estes números são só um exemplo.</p><button id="mine">Começar com os meus</button></div>
- <div class="top"><div><p id="hi"></p><h1>Comprou ou vendeu?</h1></div><button class="ico" id="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button></div>
+ <div class="top"><h1>Comprou ou vendeu?</h1><button class="ico" id="cfg" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button></div>
  <button id="now"><span></span><b></b></button>
  <div class="act">
   <button id="say"><svg viewBox="0 0 62 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><rect x="21" y="5" width="20" height="33" rx="10" fill="currentColor"/><path d="M11 29a20 20 0 0 0 40 0M31 49v8M21 57h20"/></svg><span>Falar<small>Conta o que foi e quanto deu</small></span></button>
@@ -205,7 +205,7 @@ form{display:grid;gap:13px}label{font-weight:700;display:grid;gap:5px}
 
 <dialog id="dcfg" aria-labelledby="h5s">
  <h2 id="h5s" tabindex="-1" autofocus style="outline:0;box-shadow:none">Ajustes</h2>
- <label style="margin-bottom:18px">Como quer ser chamado<input id="nome" maxlength="20" autocomplete="off"></label>
+ <label style="margin-bottom:18px">Nome da fazenda (sai no PDF)<input id="nome" maxlength="60" autocomplete="off"></label>
  <p style="margin:0 0 12px">Suas anotações ficam guardadas <b>só neste celular</b>. De vez em quando, guarde uma cópia.</p>
  <button class="big" id="bak" style="margin-bottom:10px">Guardar uma cópia</button>
  <div class="file big btn alt">Trazer uma cópia de volta<input type="file" id="back" accept=".json,application/json" aria-label="Trazer uma cópia de volta"></div>
@@ -228,15 +228,14 @@ const SAMPLE=[['2026-09-08','g','20 sacos de sal mineral',1780,0,1],['2026-09-15
 ].map((a,i)=>({id:'s'+i,d:a[0],k:a[1],w:a[2],v:a[3],c:CATS[a[4]],n:!!a[5],...(a[6]?{h:a[6],cl:a[7]}:{})})).concat([['2026-12-06','nasc',3,'Bezerros',''],['2026-12-11','vac',62,'Vacas','raiva'],['2026-12-15','morte',1,'Vacas','']].map((a,i)=>({id:'e'+i,k:'e',d:a[0],t:a[1],h:a[2],cl:a[3],w:a[4]})));
 const HERD=['Vacas','Bois','Bezerros','Novilhas','Touros','Outros'], HSAMPLE={Vacas:63,Bois:18,Bezerros:31,Novilhas:13,Touros:2,Outros:0};
 const KEY='fazenda-em-dia-1';
-let E=SAMPLE.slice(),H={...HSAMPLE},real=false,name='',tab='anotar',mon='',cur=null,ecur=null,undo=null,tt;
+let E=SAMPLE.slice(),H={...HSAMPLE},real=false,farm='',tab='anotar',mon='',cur=null,ecur=null,undo=null,tt;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,H,real,name}));return true}catch{setTimeout(()=>toast('Não coube na memória. Guarde uma cópia nos Ajustes.'),50);return false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({E,H,real,farm}));return true}catch{setTimeout(()=>toast('Não coube na memória. Guarde uma cópia nos Ajustes.'),50);return false}};
 const okDate=d=>/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d), num=v=>Number.isFinite(+v)&&+v>0?+v:0, txt=(v,n)=>String(v??'').slice(0,n);
 // Só deixa entrar anotação no formato certo, venha da memória ou de uma cópia.
 const clean=a=>(Array.isArray(a)?a:[]).filter(e=>e&&okDate(e.d)&&(e.k==='e'?['nasc','morte','vac'].includes(e.t)&&num(e.h):(e.k==='g'||e.k==='v')&&num(e.v))).map(e=>({id:txt(e.id,40),k:e.k,d:e.d,w:txt(e.w,120),...(e.k==='e'?{t:e.t}:{v:num(e.v),c:CATS.includes(e.c)?e.c:CATS[8],n:!!e.n}),...(num(e.h)?{h:Math.round(num(e.h)),cl:HERD.includes(e.cl)?e.cl:'Outros'}:{}),...(/^data:image\//.test(e.p||'')?{p:e.p}:{}),...(e.f?{f:txt(e.f,40)}:{})}));
 const cleanH=h=>Object.fromEntries(HERD.map(c=>[c,Number.isFinite(+h?.[c])?Math.round(+h[c]):0]));
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s){real=!!s.real;name=txt(s.name,20);const mine=clean(s.E);E=real?mine:SAMPLE.concat(mine.filter(e=>!/^[se]\d+$/.test(e.id)));if(s.H)H=cleanH(s.H);else if(real)H=cleanH({})}}catch{}
- const q=new URLSearchParams(location.search).get('nome');if(q&&!name){name=txt(q.trim(),20);save()}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s){real=!!s.real;farm=txt(s.farm,60);const mine=clean(s.E);E=real?mine:SAMPLE.concat(mine.filter(e=>!/^[se]\d+$/.test(e.id)));if(s.H)H=cleanH(s.H);else if(real)H=cleanH({})}}catch{}};
 
 /* fotos grandes ficam no IndexedDB; na lista vai só a miniatura */
 const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('fazenda-em-dia',1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
@@ -393,8 +392,7 @@ function draw(){
  document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('scene').style.display=tab==='anotar'?'':'none';
  $('last').innerHTML=E.slice().sort((a,b)=>(+b.id||0)-(+a.id||0)||by(a,b)).slice(0,3).map(row).join('')||none;
- const hr=new Date().getHours();$('hi').textContent=(hr<5||hr>=18?'Boa noite':hr<12?'Bom dia':'Boa tarde')+(name?', '+name:'');
- $('ban').hidden=real;$('nome').value=name;
+ $('ban').hidden=real;$('nome').value=farm;
  {const n=M.includes(now)?now:mon,q=totals(E.filter(e=>e.d.startsWith(n)));$('now').firstElementChild.textContent=`${MES[+n.slice(5)-1]}: ${q.r<0?'faltou':'sobrou'}`;$('now').lastElementChild.textContent=brl(Math.abs(q.r));$('now').hidden=!E.some(e=>e.k!=='e')}
  $('reset').textContent=real?'Apagar tudo e voltar os exemplos':'Apagar os exemplos e começar com os meus';
  document.querySelector('.mname').textContent=mname(mon);
@@ -497,7 +495,7 @@ $('prev').onclick=()=>{mon=months().filter(x=>x<mon).at(-1);draw()};$('next').on
 const swap=()=>{const o=[E,H,real];E=real?SAMPLE.slice():[];H=real?{...HSAMPLE}:cleanH({});real=!real;mon='';save();$('dcfg').open&&$('dcfg').close();draw();toast(real?'Pronto, é tudo seu':'Exemplos de volta',()=>{[E,H,real]=o;save();draw()})};
 $('reset').onclick=$('mine').onclick=swap;
 $('cfg').onclick=()=>$('dcfg').showModal();$('now').onclick=()=>{mon='';go('mes')};
-$('nome').onchange=()=>{name=$('nome').value.trim().slice(0,20);save();draw()};
+$('nome').onchange=()=>{farm=$('nome').value.trim().slice(0,60);save();draw()};
 $('herd').onchange=ev=>{const c=ev.target.dataset.h;if(!c)return;const old={...H};H[c]+=(parseInt(ev.target.value.replace(/\D/g,''))||0)-count(c);save();draw();toast('Gado acertado',()=>{H=old;save();draw()})};
 document.querySelector('.three').onclick=ev=>{const t=ev.target.dataset.ev;if(t)checkEv({t,h:null,cl:t==='nasc'?'Bezerros':'Vacas',d:today()})};
 $('toast').lastElementChild.onclick=()=>{undo?.();$('toast').hidden=true};
@@ -513,7 +511,7 @@ async function makePdf(A,t){
   for(const e of A){if(!e.p&&!e.f)continue;const u=e.f&&await getPic(e.f)||e.p,i=u&&await jpg(u);if(i)shots.push([e,i])}
   if(id!==job)return;
   const D=new J({unit:'mm',format:'a4',compress:true}),dm=e=>e.d.slice(8)+'/'+e.d.slice(5,7),R=(s,x,y)=>D.text(lat(s),x,y,{align:'right'}),X=(s,x,y)=>D.text(lat(s),x,y),B=(z,bold,c=[27,46,31])=>{D.setFont('helvetica',bold?'bold':'normal');D.setFontSize(z);D.setTextColor(...c)};
-  D.setFillColor(29,90,51);D.rect(0,0,210,34,'F');B(20,1,[255,255,255]);X('Fechamento de '+mname(mon).toLowerCase(),15,16);B(11,0,[255,255,255]);X('Fazenda em Dia'+(name?'  |  '+name:''),15,25);if(!real)R('DADOS DE EXEMPLO',195,25);
+  D.setFillColor(29,90,51);D.rect(0,0,210,34,'F');B(20,1,[255,255,255]);X('Fechamento de '+mname(mon).toLowerCase(),15,16);B(11,0,[255,255,255]);X(farm||'Fazenda em Dia',15,25);if(!real)R('DADOS DE EXEMPLO',195,25);
   [['Vendeu',t.v],['Gastou',t.g],[t.r<0?'Faltou':'Sobrou',Math.abs(t.r)]].forEach((c,i)=>{const x=15+i*61;D.setFillColor(...(i===2?[255,210,31]:[234,244,226]));D.roundedRect(x,42,58,22,3,3,'F');B(11,0);X(c[0],x+5,50);B(15,1);X(brl(c[1]),x+5,59)});
   let y=76;const head=()=>{B(10,1,[83,102,90]);X('Dia',15,y);X('O que foi',30,y);X('Tipo',98,y);R('Gasto',150,y);R('Venda',178,y);X('Nota',185,y);y+=2.500;D.setDrawColor(190,205,180);D.line(15,y,195,y);y+=6};head();
   for(const e of A){const w=D.setFontSize(10).splitTextToSize(lat(e.w),64),h=Math.max(1,w.length)*4.600+2.600;if(y+h>280){D.addPage();y=20;head()}
@@ -532,11 +530,11 @@ $('send').onclick=()=>file&&give(file);
 /* cópia de segurança */
 $('bak').onclick=()=>{const b=$('bak');if(b.ready){give(b.ready);b.ready=null;b.textContent='Guardar uma cópia';return}
  b.disabled=true;(async()=>{const fotos={};for(const e of E)if(e.f){const u=await getPic(e.f);if(u)fotos[e.f]=u}
- b.ready=new File([JSON.stringify({app:'fazenda-em-dia',E,H,real,name,fotos})],`Fazenda em Dia ${today()}.json`,{type:'application/json'});b.disabled=false;b.textContent='Pronto. Toque pra guardar'})()};
+ b.ready=new File([JSON.stringify({app:'fazenda-em-dia',E,H,real,farm,fotos})],`Fazenda em Dia ${today()}.json`,{type:'application/json'});b.disabled=false;b.textContent='Pronto. Toque pra guardar'})()};
 $('back').onchange=async()=>{const f=$('back').files[0];$('back').value='';if(!f)return;
- try{const s=JSON.parse(await f.text());if(s?.app!=='fazenda-em-dia'||!Array.isArray(s.E))throw 0;const o=[E,H,real,name];
+ try{const s=JSON.parse(await f.text());if(s?.app!=='fazenda-em-dia'||!Array.isArray(s.E))throw 0;const o=[E,H,real,farm];
   for(const[k,u]of Object.entries(s.fotos||{}))if(/^f\d+$/.test(k)&&/^data:image\/jpeg/.test(u))await putPic(k,u);
-  E=clean(s.E);H=cleanH(s.H);real=!!s.real;name=txt(s.name,20);mon='';save();$('dcfg').close();draw();toast('Cópia trazida de volta',()=>{[E,H,real,name]=o;save();draw()})}
+  E=clean(s.E);H=cleanH(s.H);real=!!s.real;farm=txt(s.farm,60);mon='';save();$('dcfg').close();draw();toast('Cópia trazida de volta',()=>{[E,H,real,farm]=o;save();draw()})}
  catch{$('dcfg').close();toast('Esse arquivo não é uma cópia do Fazenda em Dia.')}};
 $('cat').onchange=()=>$('hrow').hidden=$('cat').value!=='Gado';
 $('qc').innerHTML=$('ec').innerHTML=HERD.map(c=>`<option value="${c}">${c==='Bois'?'Bois e garrotes':c}</option>`).join('');
